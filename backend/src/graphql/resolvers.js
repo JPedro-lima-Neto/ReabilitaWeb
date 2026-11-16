@@ -1,3 +1,6 @@
+
+import mongoose from 'mongoose';
+
 import Paciente from '../models/Paciente.js';
 import Exercicio from '../models/Exercicio.js';
 import Prescricao from '../models/Prescricao.js';
@@ -11,11 +14,31 @@ const populate = [
     }
 ];
 
+function obterUsuarioId(context) {
+    const usuarioId = context?.usuario?.id || context?.usuario?._id;
+
+    if (!usuarioId) {
+        throw new Error('Usuário não autenticado.');
+    }
+
+    return usuarioId;
+}
+
+function validarId(id) {
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+        throw new Error('Identificador inválido.');
+    }
+
+    return id;
+}
+
 export const resolvers = {
     Query: {
-        pacientes: (_, args, context) => {
+        pacientes: (_, __, context) => {
+            const usuarioId = obterUsuarioId(context);
+
             return Paciente.find({
-                usuario: context.usuario.id
+                usuario: usuarioId
             })
                 .sort({
                     nome: 1
@@ -23,18 +46,18 @@ export const resolvers = {
                 .exec();
         },
 
-        paciente: (_, args, context) => {
+        paciente: (_, { id }, context) => {
+            const usuarioId = obterUsuarioId(context);
+
             return Paciente.findOne({
-                _id: args.id,
-                usuario: context.usuario.id
+                _id: validarId(id),
+                usuario: usuarioId
             }).exec();
         },
 
-        exercicios: (_, args) => {
-            const filtro = args.categoria
-                ? {
-                      categoria: args.categoria
-                  }
+        exercicios: (_, { categoria }) => {
+            const filtro = categoria
+                ? { categoria }
                 : {};
 
             return Exercicio.find(filtro)
@@ -45,51 +68,89 @@ export const resolvers = {
                 .exec();
         },
 
-        prescricoes: (_, args, context) => {
+        prescricoes: (_, __, context) => {
+            const usuarioId = obterUsuarioId(context);
+
             return Prescricao.find({
-                usuario: context.usuario.id
+                usuario: usuarioId
             })
-                .populate(populate)
+                .populate({
+                    path: 'paciente',
+                    match: {
+                        usuario: usuarioId
+                    }
+                })
+                .populate({
+                    path: 'exercicios.exercicio'
+                })
                 .sort({
                     createdAt: -1
                 })
                 .exec();
         },
 
-        prescricao: (_, args, context) => {
-            return Prescricao.findOne({
-                _id: args.id,
-                usuario: context.usuario.id
+        prescricao: async (_, { id }, context) => {
+            const usuarioId = obterUsuarioId(context);
+
+            const prescricao = await Prescricao.findOne({
+                _id: validarId(id),
+                usuario: usuarioId
             })
-                .populate(populate)
+                .populate({
+                    path: 'paciente',
+                    match: {
+                        usuario: usuarioId
+                    }
+                })
+                .populate({
+                    path: 'exercicios.exercicio'
+                })
                 .exec();
+
+            if (!prescricao || !prescricao.paciente) {
+                return null;
+            }
+
+            return prescricao;
         },
 
-        dashboard: async (_, args, context) => {
-            const [pacientes, prescricoes] = await Promise.all([
+        dashboard: async (_, __, context) => {
+            const usuarioId = obterUsuarioId(context);
+
+            const [pacientes, prescricoes, recentes] = await Promise.all([
                 Paciente.countDocuments({
-                    usuario: context.usuario.id
+                    usuario: usuarioId
                 }).exec(),
 
                 Prescricao.countDocuments({
-                    usuario: context.usuario.id
-                }).exec()
-            ]);
+                    usuario: usuarioId
+                }).exec(),
 
-            const recentes = await Prescricao.find({
-                usuario: context.usuario.id
-            })
-                .populate(populate)
-                .sort({
-                    createdAt: -1
+                Prescricao.find({
+                    usuario: usuarioId
                 })
-                .limit(5)
-                .exec();
+                    .populate({
+                        path: 'paciente',
+                        match: {
+                            usuario: usuarioId
+                        }
+                    })
+                    .populate({
+                        path: 'exercicios.exercicio'
+                    })
+                    .sort({
+                        createdAt: -1
+                    })
+                    .limit(5)
+                    .exec()
+            ]);
 
             return {
                 pacientes,
                 prescricoes,
-                recentes
+                recentes: recentes.filter(
+                    (prescricao) => prescricao.paciente
+                )
             };
         }
     },

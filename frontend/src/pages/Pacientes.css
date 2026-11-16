@@ -1,3 +1,4 @@
+
 .pacientes-page {
     width: 100%;
     max-width: 1500px;
@@ -32,6 +33,118 @@
     line-height: 1.5;
 }
 
+.botao-novo-paciente {
+    width: 100%;
+    height: 44px;
+    margin-bottom: 18px;
+    border: none;
+    border-radius: 9px;
+    background: #2f69e8;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.botao-novo-paciente:hover {
+    background: #2458ca;
+}
+
+.cadastro-paciente {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding: 20px 16px;
+    background: #f8fafc;
+    border: 1px solid #dbe4ef;
+    border-radius: 12px;
+}
+
+.cadastro-paciente > div:not(.acoes-cadastro-paciente) {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.cadastro-paciente label {
+    color: #334155;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.cadastro-paciente input {
+    width: 100%;
+    height: 42px;
+    padding: 0 11px;
+    border: 1px solid #ccd7e5;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #334155;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cadastro-paciente input:focus {
+    border-color: #2f69e8;
+    box-shadow: 0 0 0 3px rgba(47, 105, 232, 0.08);
+}
+
+.cadastro-paciente input::placeholder {
+    color: #a0aec0;
+}
+
+.ajuda-cartao-sus {
+    color: #64748b;
+    font-size: 11px;
+}
+
+.acoes-cadastro-paciente {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px !important;
+    margin-top: 4px;
+}
+
+.acoes-cadastro-paciente button {
+    height: 40px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.botao-cancelar-cadastro {
+    border: 1px solid #d5dee9;
+    background: #ffffff;
+    color: #475569;
+}
+
+.botao-cancelar-cadastro:hover {
+    background: #f1f5f9;
+}
+
+.botao-salvar-paciente {
+    border: none;
+    background: #2f69e8;
+    color: #ffffff;
+}
+
+.botao-salvar-paciente:hover {
+    background: #2458ca;
+}
+
+.erro-cadastro-paciente {
+    margin: 0;
+    padding: 10px;
+    border-radius: 7px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 12px;
+}
+
 .campo-busca-paciente {
     display: grid;
     grid-template-columns: 1fr 48px;
@@ -62,12 +175,16 @@
     border-radius: 9px;
     background: #2f69e8;
     color: #ffffff;
+    cursor: pointer;
 }
 
 .lista-pacientes {
     display: flex;
     flex-direction: column;
     gap: 8px;
+    max-height: 650px;
+    overflow-y: auto;
+    padding-right: 3px;
 }
 
 .paciente-item {
@@ -83,10 +200,7 @@
     color: #1e293b;
     text-align: left;
     cursor: pointer;
-    transition:
-        border-color 0.2s ease,
-        background 0.2s ease,
-        box-shadow 0.2s ease;
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
 .paciente-item:hover {
@@ -109,11 +223,13 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 0;
 }
 
 .paciente-item-dados strong {
     color: #16233b;
     font-size: 15px;
+    overflow-wrap: anywhere;
 }
 
 .paciente-item-dados small {
@@ -155,10 +271,20 @@
     font-size: 17px;
 }
 
-.historico-clinico-header p {
+.dados-identificacao-paciente {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.dados-identificacao-paciente p {
     margin: 0;
     color: #64748b;
-    font-size: 15px;
+    font-size: 14px;
+}
+
+.dados-identificacao-paciente strong {
+    color: #334155;
 }
 
 .botao-imprimir-historico {
@@ -171,6 +297,8 @@
     color: #ffffff;
     font-size: 13px;
     font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
 }
 
 .botao-imprimir-historico:hover {
@@ -207,6 +335,7 @@
     color: #64748b;
     font-size: 12px;
     font-weight: 600;
+    text-align: center;
 }
 
 .resumo-card strong {
@@ -249,7 +378,7 @@
     border-bottom: 1px dashed #dce4ee;
 }
 
-.atendimento-header strong {
+.atendimento-header > strong {
     color: #17233b;
     font-size: 15px;
 }
@@ -262,6 +391,29 @@
     color: #2563eb;
     font-size: 12px;
     font-weight: 600;
+}
+
+.acoes-atendimento {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.botao-pdf-atendimento {
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid #d7e5f8;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.botao-pdf-atendimento:hover {
+    background: #dbeafe;
 }
 
 .atendimento-conteudo {
@@ -310,6 +462,24 @@
     text-align: center;
 }
 
+.selecione-paciente span {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 40px;
+}
+
+.selecione-paciente h2 {
+    margin: 0 0 8px;
+    color: #334155;
+    font-size: 19px;
+}
+
+.selecione-paciente p {
+    margin: 0;
+    color: #94a3b8;
+    font-size: 14px;
+}
+
 .pacientes-carregando {
     display: flex;
     min-height: 50vh;
@@ -333,6 +503,10 @@
         grid-template-columns: 1fr;
     }
 
+    .lista-pacientes {
+        max-height: 350px;
+    }
+
     .historico-clinico-header {
         flex-direction: column;
     }
@@ -342,14 +516,52 @@
     }
 }
 
+@media (max-width: 700px) {
+    .acoes-atendimento {
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .atendimento-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
 @media (max-width: 650px) {
+    .filtro-pacientes,
+    .historico-clinico {
+        padding: 24px 18px;
+        border-radius: 16px;
+    }
+
+    .pacientes-page {
+        gap: 18px;
+    }
+
+    .historico-clinico-header h1 {
+        font-size: 20px;
+    }
+
     .resumo-paciente {
         grid-template-columns: 1fr;
     }
 
+    .resumo-card {
+        min-height: 70px;
+    }
+
+    .atendimento-conteudo {
+        padding: 12px;
+    }
+
     .atendimento-header {
-        flex-direction: column;
-        align-items: flex-start;
+        padding: 14px 12px;
+    }
+
+    .dados-identificacao-paciente {
+        overflow-wrap: anywhere;
     }
 }
 
@@ -377,130 +589,7 @@
     .atendimento-card {
         break-inside: avoid;
     }
-}
-.botao-novo-paciente {
-    width: 100%;
-    height: 44px;
-    margin-bottom: 18px;
-    border: none;
-    border-radius: 9px;
-    background: #2f69e8;
-    color: #ffffff;
-    font-size: 14px;
-    font-weight: 600;
-}
 
-.botao-novo-paciente:hover {
-    background: #2458ca;
-}
-
-.cadastro-paciente {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin-bottom: 20px;
-    padding: 16px;
-    background: #f8fafc;
-    border: 1px solid #dbe4ef;
-    border-radius: 12px;
-}
-
-.cadastro-paciente > div {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.cadastro-paciente label {
-    color: #334155;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.cadastro-paciente input {
-    width: 100%;
-    height: 40px;
-    padding: 0 11px;
-    border: 1px solid #ccd7e5;
-    border-radius: 8px;
-    background: #ffffff;
-    color: #334155;
-    outline: none;
-}
-
-.cadastro-paciente input:focus {
-    border-color: #2f69e8;
-    box-shadow: 0 0 0 3px rgba(47, 105, 232, 0.08);
-}
-
-.acoes-cadastro-paciente {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px !important;
-}
-
-.acoes-cadastro-paciente button {
-    height: 38px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.botao-cancelar-cadastro {
-    border: 1px solid #d5dee9;
-    background: #ffffff;
-    color: #475569;
-}
-
-.botao-salvar-paciente {
-    border: none;
-    background: #2f69e8;
-    color: #ffffff;
-}
-
-.botao-salvar-paciente:hover {
-    background: #2458ca;
-}
-
-.erro-cadastro-paciente {
-    margin: 0;
-    padding: 9px 10px;
-    border-radius: 7px;
-    background: #fef2f2;
-    color: #b91c1c;
-    font-size: 12px;
-}
-.acoes-atendimento {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.botao-pdf-atendimento {
-    height: 34px;
-    padding: 0 12px;
-    border: 1px solid #d7e5f8;
-    border-radius: 8px;
-    background: #eff6ff;
-    color: #2563eb;
-    font-size: 12px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.botao-pdf-atendimento:hover {
-    background: #dbeafe;
-}
-
-@media (max-width: 700px) {
-    .acoes-atendimento {
-        width: 100%;
-        flex-direction: column;
-        align-items: flex-start;
-    }
-}
-
-@media print {
     .botao-pdf-atendimento,
     .acoes-atendimento > span {
         display: none !important;

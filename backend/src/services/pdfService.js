@@ -1,70 +1,54 @@
+
 import PDFDocument from 'pdfkit';
 
-const CORES = {
-    azul: '#1a438e',
-    verde: '#15803d',
-    roxo: '#7c3aed',
-    preto: '#1f2937'
-};
+const AZUL = '#1a438e';
+const AZUL_CLARO = '#eef4ff';
+const CINZA = '#64748b';
+const CINZA_CLARO = '#f8fafc';
+const VERMELHO_CLARO = '#fff1f2';
+const VERDE_CLARO = '#f0fdf4';
+const MARGEM = 60;
 
-const CORES_CLARAS = {
-    azul: '#d9e5f4',
-    verde: '#dcfce7',
-    roxo: '#ede9fe',
-    preto: '#e5e7eb'
-};
-
-const AMARELO = '#fff4d1';
-const MARGEM = 72;
-
-function obterConfiguracao(prescricao) {
-    return {
-        modelo: 'classico',
-        mostrarDescricao: true,
-        mostrarQueixa: true,
-        mostrarOrientacoes: true,
-        mostrarAssinatura: true,
-        mostrarCpf: true,
-        mostrarDataNascimento: false,
-        orientacao: 'portrait',
-        tamanhoFonte: 'normal',
-        corPrincipal: 'azul',
-        mostrarCabecalhoClinica: true,
-        mostrarNumeroPrescricao: false,
-        ...(prescricao.configuracaoPdf?.toObject
-            ? prescricao.configuracaoPdf.toObject()
-            : prescricao.configuracaoPdf || {})
-    };
-}
-
-function obterTamanhosFonte(configuracao) {
-    if (configuracao.tamanhoFonte === 'pequena') {
-        return {
-            titulo: 12,
-            subtitulo: 8,
-            texto: 8,
-            pequeno: 7
-        };
+function formatarData(data) {
+    if (!data) {
+        return '-';
     }
 
-    if (configuracao.tamanhoFonte === 'grande') {
-        return {
-            titulo: 17,
-            subtitulo: 12,
-            texto: 12,
-            pequeno: 10
-        };
+    const dataConvertida = new Date(data);
+
+    if (Number.isNaN(dataConvertida.getTime())) {
+        return '-';
     }
 
-    return {
-        titulo: 14,
-        subtitulo: 10,
-        texto: 10,
-        pequeno: 8
-    };
+    return new Intl.DateTimeFormat('pt-BR').format(dataConvertida);
 }
 
-function garantirEspaco(doc, altura = 90) {
+function formatarDataHora(data) {
+    if (!data) {
+        return '-';
+    }
+
+    const dataConvertida = new Date(data);
+
+    if (Number.isNaN(dataConvertida.getTime())) {
+        return '-';
+    }
+
+    return new Intl.DateTimeFormat('pt-BR', {
+        dateStyle: 'short',
+        timeStyle: 'short'
+    }).format(dataConvertida);
+}
+
+function normalizarTexto(texto) {
+    return String(texto || '')
+        .trim()
+        .toLowerCase()
+        .replace(/[.,;:!?]/g, '')
+        .replace(/\s+/g, ' ');
+}
+
+function garantirEspaco(doc, altura = 100) {
     const limite = doc.page.height - doc.page.margins.bottom;
 
     if (doc.y + altura > limite) {
@@ -72,596 +56,858 @@ function garantirEspaco(doc, altura = 90) {
     }
 }
 
-function adicionarFaixa(doc, texto, cor, tamanhoFonte = 9) {
-    const y = doc.y;
-    const largura = doc.page.width - MARGEM * 2;
+function obterLargura(doc) {
+    return doc.page.width - MARGEM * 2;
+}
+
+function medirTexto(doc, texto, opcoes = {}) {
+    return doc.heightOfString(String(texto || ''), {
+        width: opcoes.width || obterLargura(doc),
+        font: opcoes.font || 'Helvetica',
+        fontSize: opcoes.fontSize || 9,
+        lineGap: opcoes.lineGap || 0
+    });
+}
+
+function adicionarTituloSecao(doc, titulo) {
+    garantirEspaco(doc, 45);
 
     doc
+        .fillColor(AZUL)
+        .font('Helvetica-Bold')
+        .fontSize(12)
+        .text(titulo);
+
+    doc.moveDown(0.7);
+}
+
+function calcularResumo(paciente, prescricoes) {
+    const frequenciaExercicios = {};
+    const frequenciaQueixas = {};
+
+    let totalExercicios = 0;
+
+    prescricoes.forEach((prescricao) => {
+        const exercicios = Array.isArray(prescricao.exercicios)
+            ? prescricao.exercicios
+            : [];
+
+        exercicios.forEach((item) => {
+            const nome = item.exercicio?.nome;
+
+            if (!nome) {
+                return;
+            }
+
+            totalExercicios += 1;
+
+            frequenciaExercicios[nome] =
+                (frequenciaExercicios[nome] || 0) + 1;
+        });
+
+        if (prescricao.queixa) {
+            const chave = normalizarTexto(prescricao.queixa);
+
+            if (!chave) {
+                return;
+            }
+
+            if (!frequenciaQueixas[chave]) {
+                frequenciaQueixas[chave] = {
+                    texto: prescricao.queixa.trim(),
+                    quantidade: 0
+                };
+            }
+
+            frequenciaQueixas[chave].quantidade += 1;
+        }
+    });
+
+    const exerciciosMaisUsados = Object.entries(frequenciaExercicios)
+        .map(([nome, quantidade]) => ({
+            nome,
+            quantidade
+        }))
+        .sort((a, b) => b.quantidade - a.quantidade);
+
+    const queixasMaisFrequentes = Object.values(frequenciaQueixas)
+        .sort((a, b) => b.quantidade - a.quantidade);
+
+    const datas = prescricoes
+        .map((prescricao) => new Date(prescricao.createdAt))
+        .filter((data) => !Number.isNaN(data.getTime()))
+        .sort((a, b) => a - b);
+
+    return {
+        atendimentos: prescricoes.length,
+        totalExercicios,
+        exerciciosDiferentes: Object.keys(frequenciaExercicios).length,
+        primeiroAtendimento: datas[0] || null,
+        ultimoAtendimento: datas[datas.length - 1] || null,
+        exerciciosMaisUsados,
+        queixasMaisFrequentes,
+        dataCadastro: paciente.createdAt
+    };
+}
+
+function adicionarTitulo(doc, paciente) {
+    doc
+        .fillColor(AZUL)
+        .font('Helvetica-Bold')
+        .fontSize(9)
+        .text(
+            'CENTRO UNIVERSITÁRIO UNIFACISA - CLÍNICA ESCOLA',
+            { align: 'center' }
+        );
+
+    doc
+        .moveDown(0.7)
+        .fontSize(17)
+        .text(
+            'RELATÓRIO DE ACOMPANHAMENTO FISIOTERAPÊUTICO',
+            { align: 'center' }
+        );
+
+    doc.moveDown(1.5);
+
+    doc
+        .fillColor('#111827')
+        .font('Helvetica-Bold')
+        .fontSize(11)
+        .text(`Paciente: ${paciente.nome || '-'}`);
+
+    doc
+        .moveDown(0.25)
+        .font('Helvetica')
+        .fontSize(9)
+        .text(`CPF: ${paciente.cpf || '-'}`);
+
+    if (paciente.dataNascimento) {
+        doc
+            .moveDown(0.25)
+            .text(`Data de nascimento: ${formatarData(paciente.dataNascimento)}`);
+    }
+
+    if (paciente.telefone) {
+        doc
+            .moveDown(0.25)
+            .text(`Telefone: ${paciente.telefone}`);
+    }
+
+    const y = doc.y + 10;
+
+    doc
+        .moveTo(MARGEM, y)
+        .lineTo(doc.page.width - MARGEM, y)
+        .strokeColor('#cbd5e1')
+        .lineWidth(1)
+        .stroke();
+
+    doc.y = y + 20;
+}
+
+function adicionarCardResumo(doc, titulo, valor, x, y, largura) {
+    doc
         .save()
-        .fillColor(cor)
-        .rect(
-            MARGEM,
-            y,
-            largura,
-            28
-        )
+        .fillColor(CINZA_CLARO)
+        .roundedRect(x, y, largura, 65, 8)
         .fill()
         .restore();
 
     doc
-        .fillColor('#000')
+        .fillColor(CINZA)
         .font('Helvetica-Bold')
-        .fontSize(tamanhoFonte)
-        .text(
-            texto,
-            MARGEM + 10,
-            y + 8,
-            {
-                width: largura - 20
-            }
-        );
+        .fontSize(8)
+        .text(titulo, x + 8, y + 12, {
+            width: largura - 16,
+            align: 'center'
+        });
 
-    doc.y = y + 40;
+    doc
+        .fillColor('#111827')
+        .font('Helvetica-Bold')
+        .fontSize(17)
+        .text(String(valor), x + 8, y + 31, {
+            width: largura - 16,
+            align: 'center'
+        });
 }
 
-function adicionarCabecalho(
-    doc,
-    prescricao,
-    configuracao,
-    corPrincipal,
-    fontes
-) {
-    if (configuracao.mostrarCabecalhoClinica) {
+function adicionarResumo(doc, resumo) {
+    garantirEspaco(doc, 175);
+
+    adicionarTituloSecao(doc, 'RESUMO DO ACOMPANHAMENTO');
+
+    const larguraTotal = obterLargura(doc);
+    const gap = 10;
+    const largura = (larguraTotal - gap * 2) / 3;
+    const y = doc.y;
+
+    adicionarCardResumo(doc, 'ATENDIMENTOS', resumo.atendimentos, MARGEM, y, largura);
+    adicionarCardResumo(doc, 'EXERCÍCIOS PRESCRITOS', resumo.totalExercicios, MARGEM + largura + gap, y, largura);
+    adicionarCardResumo(doc, 'EXERCÍCIOS DIFERENTES', resumo.exerciciosDiferentes, MARGEM + (largura + gap) * 2, y, largura);
+
+    doc.y = y + 80;
+
+    doc
+        .fillColor('#334155')
+        .font('Helvetica')
+        .fontSize(9)
+        .text(`Primeiro atendimento: ${formatarData(resumo.primeiroAtendimento)}`);
+
+    doc.moveDown(0.3).text(`Último atendimento: ${formatarData(resumo.ultimoAtendimento)}`);
+    doc.moveDown(0.3).text(`Paciente cadastrado em: ${formatarData(resumo.dataCadastro)}`);
+    doc.moveDown(1.5);
+}
+
+function adicionarQueixas(doc, resumo) {
+    adicionarTituloSecao(doc, 'QUEIXAS REGISTRADAS');
+
+    if (resumo.queixasMaisFrequentes.length === 0) {
+        garantirEspaco(doc, 30);
+
         doc
-            .fillColor(corPrincipal)
+            .fillColor(CINZA)
+            .font('Helvetica')
+            .fontSize(9)
+            .text('Nenhuma queixa clínica foi registrada.');
+
+        doc.moveDown(1.5);
+        return;
+    }
+
+    resumo.queixasMaisFrequentes.forEach((item) => {
+        const largura = obterLargura(doc);
+        const larguraTexto = largura - 24;
+
+        doc.font('Helvetica-Bold').fontSize(9);
+
+        const alturaTexto = medirTexto(doc, item.texto, {
+            width: larguraTexto,
+            font: 'Helvetica-Bold',
+            fontSize: 9
+        });
+
+        const altura = Math.max(48, alturaTexto + 34);
+
+        garantirEspaco(doc, altura + 12);
+
+        const y = doc.y;
+
+        doc
+            .save()
+            .fillColor(VERMELHO_CLARO)
+            .roundedRect(MARGEM, y, largura, altura, 6)
+            .fill()
+            .restore();
+
+        doc
+            .fillColor('#991b1b')
             .font('Helvetica-Bold')
-            .fontSize(fontes.pequeno)
+            .fontSize(9)
+            .text(item.texto, MARGEM + 12, y + 9, {
+                width: larguraTexto
+            });
+
+        doc
+            .fillColor(CINZA)
+            .font('Helvetica')
+            .fontSize(8)
             .text(
-                'CENTRO UNIVERSITÁRIO UNIFACISA - CLÍNICA ESCOLA',
-                {
-                    align: 'center'
-                }
+                `Registrada em ${item.quantidade} atendimento${item.quantidade !== 1 ? 's' : ''}`,
+                MARGEM + 12,
+                y + altura - 18
             );
+
+        doc.y = y + altura + 10;
+    });
+
+    doc.moveDown(0.5);
+}
+
+function adicionarExerciciosMaisUsados(doc, resumo) {
+    adicionarTituloSecao(doc, 'EXERCÍCIOS MAIS UTILIZADOS');
+
+    if (resumo.exerciciosMaisUsados.length === 0) {
+        garantirEspaco(doc, 30);
+
+        doc
+            .fillColor(CINZA)
+            .font('Helvetica')
+            .fontSize(9)
+            .text('Nenhum exercício registrado.');
+
+        doc.moveDown(1.5);
+        return;
+    }
+
+    resumo.exerciciosMaisUsados.slice(0, 10).forEach((item, indice) => {
+        const titulo = `${indice + 1}. ${item.nome}`;
+        const descricao = `Prescrito em ${item.quantidade} atendimento${item.quantidade !== 1 ? 's' : ''}`;
+
+        doc.font('Helvetica-Bold').fontSize(9);
+
+        const alturaTitulo = medirTexto(doc, titulo, {
+            font: 'Helvetica-Bold',
+            fontSize: 9
+        });
+
+        garantirEspaco(doc, alturaTitulo + 35);
+
+        doc
+            .fillColor('#111827')
+            .font('Helvetica-Bold')
+            .fontSize(9)
+            .text(titulo);
+
+        doc
+            .moveDown(0.15)
+            .fillColor(CINZA)
+            .font('Helvetica')
+            .fontSize(8)
+            .text(descricao);
+
+        doc.moveDown(0.7);
+    });
+
+    doc.moveDown(0.5);
+}
+
+function adicionarTextoComTitulo(doc, titulo, texto, cor = '#111827') {
+    if (!texto) {
+        return;
+    }
+
+    const largura = obterLargura(doc);
+
+    doc.font('Helvetica').fontSize(9);
+
+    const alturaTexto = medirTexto(doc, texto, {
+        width: largura,
+        font: 'Helvetica',
+        fontSize: 9,
+        lineGap: 2
+    });
+
+    garantirEspaco(doc, Math.min(alturaTexto + 35, 100));
+
+    doc
+        .fillColor(cor)
+        .font('Helvetica-Bold')
+        .fontSize(9)
+        .text(titulo);
+
+    doc
+        .moveDown(0.2)
+        .fillColor('#111827')
+        .font('Helvetica')
+        .fontSize(9)
+        .text(String(texto), {
+            width: largura,
+            lineGap: 2
+        });
+
+    doc.moveDown(0.7);
+}
+
+function adicionarOrientacoes(doc, texto) {
+    if (!texto) {
+        return;
+    }
+
+    const largura = obterLargura(doc);
+    const larguraTexto = largura - 24;
+
+    doc.font('Helvetica').fontSize(8);
+
+    const alturaTexto = medirTexto(doc, texto, {
+        width: larguraTexto,
+        font: 'Helvetica',
+        fontSize: 8
+    });
+
+    const altura = alturaTexto + 34;
+    const limiteDisponivel = doc.page.height - doc.page.margins.bottom - doc.y;
+
+    if (altura > limiteDisponivel) {
+        if (limiteDisponivel < 65) {
+            doc.addPage();
+        } else {
+            doc
+                .fillColor('#166534')
+                .font('Helvetica-Bold')
+                .fontSize(8)
+                .text('Orientações ao paciente');
+
+            doc
+                .moveDown(0.2)
+                .fillColor('#334155')
+                .font('Helvetica')
+                .fontSize(8)
+                .text(texto, {
+                    width: largura,
+                    lineGap: 2
+                });
+
+            doc.moveDown(0.7);
+            return;
+        }
+    }
+
+    const y = doc.y;
+
+    doc
+        .save()
+        .fillColor(VERDE_CLARO)
+        .roundedRect(MARGEM, y, largura, altura, 6)
+        .fill()
+        .restore();
+
+    doc
+        .fillColor('#166534')
+        .font('Helvetica-Bold')
+        .fontSize(8)
+        .text('Orientações ao paciente', MARGEM + 12, y + 9);
+
+    doc
+        .fillColor('#334155')
+        .font('Helvetica')
+        .fontSize(8)
+        .text(texto, MARGEM + 12, y + 22, {
+            width: larguraTexto,
+            lineGap: 1
+        });
+
+    doc.y = y + altura + 8;
+}
+
+function adicionarLinhaDoTempo(doc, prescricoes) {
+    adicionarTituloSecao(doc, 'EVOLUÇÃO DOS ATENDIMENTOS');
+
+    if (prescricoes.length === 0) {
+        garantirEspaco(doc, 30);
+
+        doc
+            .fillColor(CINZA)
+            .font('Helvetica')
+            .fontSize(9)
+            .text('Nenhum atendimento registrado.');
+
+        return;
+    }
+
+    prescricoes.forEach((prescricao, indice) => {
+        garantirEspaco(doc, 55);
+
+        const largura = obterLargura(doc);
+        const y = doc.y;
+
+        doc
+            .save()
+            .fillColor(AZUL_CLARO)
+            .roundedRect(MARGEM, y, largura, 32, 6)
+            .fill()
+            .restore();
+
+        doc
+            .fillColor(AZUL)
+            .font('Helvetica-Bold')
+            .fontSize(9)
+            .text(
+                `Atendimento ${indice + 1} — ${formatarDataHora(prescricao.createdAt)}`,
+                MARGEM + 12,
+                y + 10,
+                { width: largura - 24 }
+            );
+
+        doc.y = y + 45;
+
+        adicionarTextoComTitulo(doc, 'Queixa / Sintomas', prescricao.queixa, '#991b1b');
+
+        garantirEspaco(doc, 30);
+
+        doc
+            .fillColor(AZUL)
+            .font('Helvetica-Bold')
+            .fontSize(9)
+            .text('Exercícios prescritos');
+
+        doc.moveDown(0.3);
+
+        const exercicios = Array.isArray(prescricao.exercicios)
+            ? prescricao.exercicios
+            : [];
+
+        if (exercicios.length === 0) {
+            garantirEspaco(doc, 20);
+
+            doc
+                .fillColor(CINZA)
+                .font('Helvetica')
+                .fontSize(8)
+                .text('Nenhum exercício informado.');
+
+            doc.moveDown(0.5);
+        } else {
+            exercicios.forEach((item) => {
+                const nome = item.exercicio?.nome || 'Exercício';
+                const dosagem = item.dosagem || 'Dosagem não informada';
+                const texto = `• ${nome} — ${dosagem}`;
+
+                doc.font('Helvetica').fontSize(8);
+
+                const altura = medirTexto(doc, texto, {
+                    font: 'Helvetica',
+                    fontSize: 8,
+                    lineGap: 2
+                });
+
+                garantirEspaco(doc, altura + 8);
+
+                doc
+                    .fillColor('#111827')
+                    .font('Helvetica')
+                    .fontSize(8)
+                    .text(texto, {
+                        width: largura - 5,
+                        indent: 5,
+                        lineGap: 2
+                    });
+            });
+
+            doc.moveDown(0.5);
+        }
+
+        adicionarOrientacoes(doc, prescricao.orientacoes);
 
         doc.moveDown(0.8);
-    }
+    });
+}
+
+function adicionarRodape(doc) {
+    garantirEspaco(doc, 120);
+
+    const centro = doc.page.width / 2;
+
+    doc.moveDown(2);
 
     doc
-        .fillColor(corPrincipal)
+        .moveTo(centro - 170, doc.y)
+        .lineTo(centro + 170, doc.y)
+        .strokeColor('#111827')
+        .lineWidth(1)
+        .stroke();
+
+    doc
+        .moveDown(0.4)
+        .fillColor('#111827')
         .font('Helvetica-Bold')
-        .fontSize(fontes.titulo)
-        .text(
-            'PLANO DE EXERCÍCIOS TERAPÊUTICOS',
-            {
-                align: 'center'
-            }
-        );
+        .fontSize(8)
+        .text('ASSINATURA E CARIMBO DO PROFISSIONAL', { align: 'center' });
 
     doc
-        .moveDown(0.3)
-        .fillColor('#000')
-        .font('Helvetica')
-        .fontSize(fontes.subtitulo)
-        .text(
-            'Orientações para Reabilitação e Bem-estar',
-            {
-                align: 'center'
-            }
-        );
+        .font('Helvetica-Oblique')
+        .fontSize(7)
+        .text('CENTRO UNIVERSITÁRIO UNIFACISA - CLÍNICA ESCOLA', { align: 'center' });
 
-    if (configuracao.mostrarNumeroPrescricao) {
-        doc
-            .moveDown(0.4)
-            .fillColor('#64748b')
-            .fontSize(fontes.pequeno)
-            .text(
-                `Prescrição nº ${prescricao._id}`,
-                {
-                    align: 'center'
-                }
-            );
+    doc
+        .moveDown(0.4)
+        .fillColor(CINZA)
+        .font('Helvetica')
+        .fontSize(7)
+        .text(`Relatório emitido em ${formatarData(new Date())}`, { align: 'center' });
+}
+
+function validarStream(stream) {
+    if (!stream || typeof stream.write !== 'function') {
+        throw new Error('Stream de saída do PDF inválido.');
     }
+}
+
+export function gerarRelatorioPaciente(paciente, prescricoes, stream) {
+    if (!paciente || typeof paciente !== 'object') {
+        throw new Error('Dados do paciente não foram informados.');
+    }
+
+    if (!Array.isArray(prescricoes)) {
+        throw new Error('A lista de prescrições deve ser um array.');
+    }
+
+    validarStream(stream);
+
+    const doc = new PDFDocument({
+        size: 'A4',
+        margins: {
+            top: 55,
+            bottom: 65,
+            left: MARGEM,
+            right: MARGEM
+        },
+        bufferPages: false
+    });
+
+    doc.pipe(stream);
+
+    const prescricoesOrdenadas = [...prescricoes].sort((a, b) => {
+        const dataA = new Date(a.createdAt).getTime();
+        const dataB = new Date(b.createdAt).getTime();
+
+        if (Number.isNaN(dataA)) {
+            return 1;
+        }
+
+        if (Number.isNaN(dataB)) {
+            return -1;
+        }
+
+        return dataA - dataB;
+    });
+
+    const resumo = calcularResumo(paciente, prescricoesOrdenadas);
+
+    adicionarTitulo(doc, paciente);
+    adicionarResumo(doc, resumo);
+    adicionarQueixas(doc, resumo);
+    adicionarExerciciosMaisUsados(doc, resumo);
+    adicionarLinhaDoTempo(doc, prescricoesOrdenadas);
+    adicionarRodape(doc);
+
+    doc.end();
+
+    return doc;
+}
+
+function adicionarTituloPrescricao(doc) {
+    doc
+        .fillColor(AZUL)
+        .font('Helvetica-Bold')
+        .fontSize(9)
+        .text('CENTRO UNIVERSITÁRIO UNIFACISA - CLÍNICA ESCOLA', {
+            align: 'center'
+        });
+
+    doc
+        .moveDown(0.7)
+        .fontSize(17)
+        .text('PRESCRIÇÃO FISIOTERAPÊUTICA', {
+            align: 'center'
+        });
 
     doc.moveDown(1.5);
 }
 
-function adicionarDadosPaciente(
-    doc,
-    prescricao,
-    configuracao,
-    fontes
-) {
-    const paciente = prescricao.paciente;
-
+function adicionarDadosPacientePrescricao(doc, paciente) {
     doc
-        .fillColor('#000')
+        .fillColor('#111827')
         .font('Helvetica-Bold')
-        .fontSize(fontes.texto)
-        .text(
-            `NOME: ${paciente.nome}`
-        );
-
-    if (
-        configuracao.mostrarCpf &&
-        paciente.cpf
-    ) {
-        doc
-            .moveDown(0.25)
-            .font('Helvetica')
-            .fontSize(fontes.pequeno)
-            .text(
-                `CPF: ${paciente.cpf}`
-            );
-    }
-
-    if (
-        configuracao.mostrarDataNascimento &&
-        paciente.dataNascimento
-    ) {
-        doc
-            .moveDown(0.25)
-            .font('Helvetica')
-            .fontSize(fontes.pequeno)
-            .text(
-                `Data de nascimento: ${new Date(
-                    paciente.dataNascimento
-                ).toLocaleDateString('pt-BR')}`
-            );
-    }
-
-    if (
-        configuracao.mostrarQueixa &&
-        prescricao.queixa
-    ) {
-        doc
-            .moveDown(0.4)
-            .font('Helvetica')
-            .fontSize(fontes.pequeno)
-            .text(
-                `Queixa principal: ${prescricao.queixa}`
-            );
-    }
-
-    const linhaPacienteY = doc.y + 5;
+        .fontSize(11)
+        .text(`Paciente: ${paciente?.nome || '-'}`);
 
     doc
-        .moveTo(
-            MARGEM,
-            linhaPacienteY
-        )
-        .lineTo(
-            doc.page.width - MARGEM,
-            linhaPacienteY
-        )
-        .lineWidth(1)
-        .stroke();
-
-    doc.y = linhaPacienteY + 18;
-}
-
-function adicionarExerciciosClassico(
-    doc,
-    prescricao,
-    configuracao,
-    corClara,
-    fontes
-) {
-    prescricao.exercicios.forEach(
-        (item, indice) => {
-            garantirEspaco(
-                doc,
-                configuracao.mostrarDescricao
-                    ? 120
-                    : 80
-            );
-
-            const exercicio = item.exercicio;
-
-            doc
-                .fillColor('#000')
-                .font('Helvetica-Bold')
-                .fontSize(fontes.texto)
-                .text(
-                    `${indice + 1}. ${exercicio.nome.toUpperCase()}`
-                );
-
-            if (configuracao.mostrarDescricao) {
-                doc
-                    .moveDown(0.2)
-                    .font('Helvetica-Oblique')
-                    .fontSize(fontes.texto)
-                    .text(
-                        `Como fazer: ${exercicio.descricao}`,
-                        {
-                            lineGap: 2
-                        }
-                    );
-            }
-
-            doc.moveDown(0.4);
-
-            adicionarFaixa(
-                doc,
-                `Prescrição Individualizada: ${item.dosagem}`,
-                corClara,
-                fontes.pequeno
-            );
-        }
-    );
-}
-
-function adicionarExerciciosCompacto(
-    doc,
-    prescricao,
-    configuracao,
-    corPrincipal,
-    fontes
-) {
-    prescricao.exercicios.forEach(
-        (item, indice) => {
-            garantirEspaco(
-                doc,
-                configuracao.mostrarDescricao
-                    ? 75
-                    : 45
-            );
-
-            const exercicio = item.exercicio;
-
-            const y = doc.y;
-            const largura =
-                doc.page.width - MARGEM * 2;
-
-            doc
-                .save()
-                .strokeColor('#dbe3ed')
-                .lineWidth(0.8)
-                .roundedRect(
-                    MARGEM,
-                    y,
-                    largura,
-                    configuracao.mostrarDescricao
-                        ? 62
-                        : 38,
-                    6
-                )
-                .stroke()
-                .restore();
-
-            doc
-                .fillColor(corPrincipal)
-                .font('Helvetica-Bold')
-                .fontSize(fontes.texto)
-                .text(
-                    `${indice + 1}. ${exercicio.nome}`,
-                    MARGEM + 10,
-                    y + 8,
-                    {
-                        width: largura * 0.62
-                    }
-                );
-
-            doc
-                .fillColor('#000')
-                .font('Helvetica-Bold')
-                .fontSize(fontes.pequeno)
-                .text(
-                    item.dosagem,
-                    MARGEM + largura * 0.65,
-                    y + 8,
-                    {
-                        width: largura * 0.31,
-                        align: 'right'
-                    }
-                );
-
-            if (configuracao.mostrarDescricao) {
-                doc
-                    .fillColor('#475569')
-                    .font('Helvetica')
-                    .fontSize(fontes.pequeno)
-                    .text(
-                        exercicio.descricao,
-                        MARGEM + 10,
-                        y + 28,
-                        {
-                            width: largura - 20,
-                            height: 28,
-                            ellipsis: true
-                        }
-                    );
-            }
-
-            doc.y =
-                y +
-                (
-                    configuracao.mostrarDescricao
-                        ? 72
-                        : 48
-                );
-        }
-    );
-}
-
-function adicionarExerciciosDetalhado(
-    doc,
-    prescricao,
-    configuracao,
-    corPrincipal,
-    corClara,
-    fontes
-) {
-    prescricao.exercicios.forEach(
-        (item, indice) => {
-            garantirEspaco(
-                doc,
-                configuracao.mostrarDescricao
-                    ? 145
-                    : 95
-            );
-
-            const exercicio = item.exercicio;
-            const largura =
-                doc.page.width - MARGEM * 2;
-
-            const yTitulo = doc.y;
-
-            doc
-                .save()
-                .fillColor(corClara)
-                .roundedRect(
-                    MARGEM,
-                    yTitulo,
-                    largura,
-                    30,
-                    5
-                )
-                .fill()
-                .restore();
-
-            doc
-                .fillColor(corPrincipal)
-                .font('Helvetica-Bold')
-                .fontSize(fontes.texto)
-                .text(
-                    `${indice + 1}. ${exercicio.nome}`,
-                    MARGEM + 10,
-                    yTitulo + 8,
-                    {
-                        width: largura - 20
-                    }
-                );
-
-            doc.y = yTitulo + 40;
-
-            if (configuracao.mostrarDescricao) {
-                doc
-                    .fillColor('#334155')
-                    .font('Helvetica')
-                    .fontSize(fontes.texto)
-                    .text(
-                        exercicio.descricao,
-                        {
-                            lineGap: 3
-                        }
-                    );
-
-                doc.moveDown(0.6);
-            }
-
-            doc
-                .fillColor('#000')
-                .font('Helvetica-Bold')
-                .fontSize(fontes.pequeno)
-                .text(
-                    'PRESCRIÇÃO'
-                );
-
-            doc
-                .moveDown(0.2)
-                .font('Helvetica')
-                .text(
-                    item.dosagem
-                );
-
-            doc.moveDown(1);
-        }
-    );
-}
-
-function adicionarOrientacoes(
-    doc,
-    prescricao,
-    configuracao,
-    corPrincipal,
-    fontes
-) {
-    if (
-        !configuracao.mostrarOrientacoes ||
-        !prescricao.orientacoes
-    ) {
-        return;
-    }
-
-    garantirEspaco(
-        doc,
-        140
-    );
-
-    doc
-        .fillColor(corPrincipal)
-        .font('Helvetica-Bold')
-        .fontSize(fontes.texto)
-        .text(
-            'RECOMENDAÇÕES E CUIDADOS',
-            {
-                align: 'center'
-            }
-        )
-        .moveDown(0.6);
-
-    const y = doc.y;
-    const largura =
-        doc.page.width - MARGEM * 2;
-
-    const alturaTexto =
-        doc.heightOfString(
-            prescricao.orientacoes,
-            {
-                width: largura - 24,
-                lineGap: 3
-            }
-        );
-
-    const altura = Math.max(
-        55,
-        alturaTexto + 24
-    );
-
-    doc
-        .save()
-        .fillColor(AMARELO)
-        .rect(
-            MARGEM,
-            y,
-            largura,
-            altura
-        )
-        .fill()
-        .restore();
-
-    doc
-        .fillColor('#000')
+        .moveDown(0.25)
         .font('Helvetica')
-        .fontSize(fontes.pequeno)
-        .text(
-            prescricao.orientacoes,
-            MARGEM + 12,
-            y + 12,
-            {
-                width: largura - 24,
-                lineGap: 3
-            }
-        );
+        .fontSize(9)
+        .text(`CPF: ${paciente?.cpf || '-'}`);
 
-    doc.y = y + altura + 68;
-}
-
-function adicionarAssinatura(
-    doc,
-    configuracao,
-    fontes
-) {
-    if (!configuracao.mostrarAssinatura) {
-        return;
+    if (paciente?.dataNascimento) {
+        doc
+            .moveDown(0.25)
+            .text(`Data de nascimento: ${formatarData(paciente.dataNascimento)}`);
     }
 
-    garantirEspaco(
-        doc,
-        70
-    );
+    if (paciente?.telefone) {
+        doc
+            .moveDown(0.25)
+            .text(`Telefone: ${paciente.telefone}`);
+    }
 
-    doc.moveDown(0.6);
-
-    const centro =
-        doc.page.width / 2;
+    const y = doc.y + 10;
 
     doc
-        .moveTo(
-            centro - 170,
-            doc.y
-        )
-        .lineTo(
-            centro + 170,
-            doc.y
-        )
+        .moveTo(MARGEM, y)
+        .lineTo(doc.page.width - MARGEM, y)
+        .strokeColor('#cbd5e1')
         .lineWidth(1)
         .stroke();
 
-    doc
-        .moveDown(0.35)
-        .font('Helvetica-Bold')
-        .fontSize(fontes.pequeno)
-        .text(
-            'ASSINATURA E CARIMBO DO PROFISSIONAL',
-            {
-                align: 'center'
-            }
-        );
+    doc.y = y + 20;
+}
 
-    if (configuracao.mostrarCabecalhoClinica) {
+function adicionarExerciciosPrescricao(doc, exercicios) {
+    adicionarTituloSecao(doc, 'EXERCÍCIOS PRESCRITOS');
+
+    if (!Array.isArray(exercicios) || exercicios.length === 0) {
         doc
-            .font('Helvetica-Oblique')
-            .fontSize(
-                Math.max(
-                    7,
-                    fontes.pequeno - 1
-                )
-            )
-            .text(
-                'CENTRO UNIVERSITÁRIO UNIFACISA - CLÍNICA ESCOLA',
-                {
-                    align: 'center'
-                }
-            );
+            .fillColor(CINZA)
+            .font('Helvetica')
+            .fontSize(9)
+            .text('Nenhum exercício informado.');
+
+        doc.moveDown(1);
+        return;
     }
 
-    const dataEmissao =
-        new Intl.DateTimeFormat(
-            'pt-BR'
-        ).format(
-            new Date()
-        );
+    exercicios.forEach((item, indice) => {
+        const nome = item.exercicio?.nome || 'Exercício';
+        const categoria = item.exercicio?.categoria;
+        const dosagem = item.dosagem || 'Dosagem não informada';
+        const titulo = `${indice + 1}. ${nome}`;
+
+        doc.font('Helvetica-Bold').fontSize(10);
+
+        const alturaTitulo = medirTexto(doc, titulo, {
+            font: 'Helvetica-Bold',
+            fontSize: 10
+        });
+
+        const alturaDosagem = medirTexto(doc, dosagem, {
+            font: 'Helvetica',
+            fontSize: 9
+        });
+
+        const alturaCategoria = categoria
+            ? medirTexto(doc, `Categoria: ${categoria}`, {
+                font: 'Helvetica',
+                fontSize: 8
+            })
+            : 0;
+
+        const altura = alturaTitulo + alturaDosagem + alturaCategoria + 34;
+
+        garantirEspaco(doc, altura);
+
+        const y = doc.y;
+
+        doc
+            .save()
+            .fillColor(CINZA_CLARO)
+            .roundedRect(MARGEM, y, obterLargura(doc), altura, 7)
+            .fill()
+            .restore();
+
+        doc
+            .fillColor(AZUL)
+            .font('Helvetica-Bold')
+            .fontSize(10)
+            .text(titulo, MARGEM + 12, y + 9, {
+                width: obterLargura(doc) - 24
+            });
+
+        let yTexto = doc.y + 4;
+
+        doc
+            .fillColor('#111827')
+            .font('Helvetica')
+            .fontSize(9)
+            .text(dosagem, MARGEM + 12, yTexto, {
+                width: obterLargura(doc) - 24,
+                lineGap: 2
+            });
+
+        yTexto = doc.y + 4;
+
+        if (categoria) {
+            doc
+                .fillColor(CINZA)
+                .font('Helvetica')
+                .fontSize(8)
+                .text(`Categoria: ${categoria}`, MARGEM + 12, yTexto, {
+                    width: obterLargura(doc) - 24
+                });
+        }
+
+        doc.y = y + altura + 10;
+    });
+}
+
+function adicionarInformacaoPrescricao(doc, titulo, texto, cor = '#111827') {
+    if (!texto) {
+        return;
+    }
+
+    const largura = obterLargura(doc);
+    const alturaTexto = medirTexto(doc, texto, {
+        width: largura,
+        font: 'Helvetica',
+        fontSize: 9,
+        lineGap: 2
+    });
+
+    garantirEspaco(doc, Math.min(alturaTexto + 40, 100));
+
+    doc
+        .fillColor(cor)
+        .font('Helvetica-Bold')
+        .fontSize(10)
+        .text(titulo);
+
+    doc
+        .moveDown(0.3)
+        .fillColor('#111827')
+        .font('Helvetica')
+        .fontSize(9)
+        .text(String(texto), {
+            width: largura,
+            lineGap: 2
+        });
+
+    doc.moveDown(0.8);
+}
+
+function adicionarRodapePrescricao(doc) {
+    garantirEspaco(doc, 100);
+
+    doc.moveDown(2);
+
+    const centro = doc.page.width / 2;
+
+    doc
+        .moveTo(centro - 170, doc.y)
+        .lineTo(centro + 170, doc.y)
+        .strokeColor('#111827')
+        .lineWidth(1)
+        .stroke();
 
     doc
         .moveDown(0.4)
-        .fillColor('#777')
+        .fillColor('#111827')
+        .font('Helvetica-Bold')
+        .fontSize(8)
+        .text('ASSINATURA E CARIMBO DO PROFISSIONAL', {
+            align: 'center'
+        });
+
+    doc
+        .font('Helvetica-Oblique')
+        .fontSize(7)
+        .text('CENTRO UNIVERSITÁRIO UNIFACISA - CLÍNICA ESCOLA', {
+            align: 'center'
+        });
+
+    doc
+        .moveDown(0.4)
+        .fillColor(CINZA)
         .font('Helvetica')
-        .fontSize(
-            Math.max(
-                7,
-                fontes.pequeno - 1
-            )
-        )
-        .text(
-            `Data de emissão: ${dataEmissao}`,
-            {
-                align: 'center'
-            }
-        );
+        .fontSize(7)
+        .text(`Prescrição emitida em ${formatarData(new Date())}`, {
+            align: 'center'
+        });
 }
 
-export function gerarPdfPrescricao(
-    prescricao,
-    stream
-) {
-    const configuracao =
-        obterConfiguracao(prescricao);
+export function gerarPdfPrescricao(prescricao, stream) {
+    if (!prescricao || typeof prescricao !== 'object') {
+        throw new Error('Dados da prescrição não foram informados.');
+    }
 
-    const corPrincipal =
-        CORES[
-            configuracao.corPrincipal
-        ] || CORES.azul;
+    validarStream(stream);
 
-    const corClara =
-        CORES_CLARAS[
-            configuracao.corPrincipal
-        ] || CORES_CLARAS.azul;
-
-    const fontes =
-        obterTamanhosFonte(
-            configuracao
-        );
+    const paciente = prescricao.paciente || {};
 
     const doc = new PDFDocument({
         size: 'A4',
-        layout:
-            configuracao.orientacao === 'landscape'
-                ? 'landscape'
-                : 'portrait',
         margins: {
-            top: 62,
-            bottom: 70,
+            top: 55,
+            bottom: 65,
             left: MARGEM,
             right: MARGEM
         }
@@ -669,65 +915,24 @@ export function gerarPdfPrescricao(
 
     doc.pipe(stream);
 
-    adicionarCabecalho(
+    adicionarTituloPrescricao(doc);
+    adicionarDadosPacientePrescricao(doc, paciente);
+    adicionarInformacaoPrescricao(
         doc,
-        prescricao,
-        configuracao,
-        corPrincipal,
-        fontes
+        'QUEIXA / SINTOMAS',
+        prescricao.queixa,
+        '#991b1b'
     );
-
-    adicionarDadosPaciente(
+    adicionarExerciciosPrescricao(doc, prescricao.exercicios);
+    adicionarInformacaoPrescricao(
         doc,
-        prescricao,
-        configuracao,
-        fontes
+        'ORIENTAÇÕES AO PACIENTE',
+        prescricao.orientacoes,
+        '#166534'
     );
-
-    if (
-        configuracao.modelo === 'compacto'
-    ) {
-        adicionarExerciciosCompacto(
-            doc,
-            prescricao,
-            configuracao,
-            corPrincipal,
-            fontes
-        );
-    } else if (
-        configuracao.modelo === 'detalhado'
-    ) {
-        adicionarExerciciosDetalhado(
-            doc,
-            prescricao,
-            configuracao,
-            corPrincipal,
-            corClara,
-            fontes
-        );
-    } else {
-        adicionarExerciciosClassico(
-            doc,
-            prescricao,
-            configuracao,
-            corClara,
-            fontes
-        );
-    }
-
-    adicionarOrientacoes(
-        doc,
-        prescricao,
-        configuracao,
-        corPrincipal,
-        fontes
-    );
-
-    adicionarAssinatura(
-        doc,
-        configuracao,
-        fontes
-    );
+    adicionarRodapePrescricao(doc);
 
     doc.end();
+
+    return doc;
 }

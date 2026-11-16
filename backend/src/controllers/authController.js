@@ -1,5 +1,7 @@
+
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+
 import Usuario from '../models/Usuario.js';
 
 function tokenPara(usuario) {
@@ -16,17 +18,77 @@ function tokenPara(usuario) {
     );
 }
 
+function validarEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function responderErro(res, erro) {
+    if (res.headersSent) {
+        return;
+    }
+
+    if (erro.code === 11000) {
+        return res.status(409).json({
+            erro: 'Email já cadastrado.'
+        });
+    }
+
+    if (erro.name === 'ValidationError') {
+        return res.status(400).json({
+            erro: erro.message
+        });
+    }
+
+    console.error('Erro de autenticação:', erro);
+
+    return res.status(500).json({
+        erro: 'Não foi possível processar a solicitação.'
+    });
+}
+
 export async function registrar(req, res) {
     try {
-        const { nome, email, senha } = req.body;
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({
+                erro: 'Configuração de autenticação indisponível.'
+            });
+        }
 
-        if (!nome || !email || !senha) {
+        const { nome, email, senha } = req.body || {};
+
+        if (
+            typeof nome !== 'string' ||
+            typeof email !== 'string' ||
+            typeof senha !== 'string' ||
+            !nome.trim() ||
+            !email.trim() ||
+            !senha
+        ) {
             return res.status(400).json({
                 erro: 'Nome, email e senha são obrigatórios.'
             });
         }
 
-        const emailNormalizado = email.toLowerCase();
+        const nomeNormalizado = nome.trim();
+        const emailNormalizado = email.trim().toLowerCase();
+
+        if (!validarEmail(emailNormalizado)) {
+            return res.status(400).json({
+                erro: 'Informe um email válido.'
+            });
+        }
+
+        if (senha.length < 8) {
+            return res.status(400).json({
+                erro: 'A senha deve possuir pelo menos 8 caracteres.'
+            });
+        }
+
+        if (Buffer.byteLength(senha, 'utf8') > 72) {
+            return res.status(400).json({
+                erro: 'A senha não pode ultrapassar 72 bytes.'
+            });
+        }
 
         const existente = await Usuario.findOne({
             email: emailNormalizado
@@ -41,9 +103,10 @@ export async function registrar(req, res) {
         const senhaHash = await bcrypt.hash(senha, 10);
 
         const usuario = await Usuario.create({
-            nome,
+            nome: nomeNormalizado,
             email: emailNormalizado,
-            senhaHash
+            senhaHash,
+            tipo: 'profissional'
         });
 
         res.status(201).json({
@@ -55,19 +118,32 @@ export async function registrar(req, res) {
             token: tokenPara(usuario)
         });
     } catch (erro) {
-        res.status(500).json({
-            erro: erro.message
-        });
+        responderErro(res, erro);
     }
 }
 
 export async function login(req, res) {
     try {
-        const { email, senha } = req.body;
+        if (!process.env.JWT_SECRET) {
+            return res.status(500).json({
+                erro: 'Configuração de autenticação indisponível.'
+            });
+        }
 
-        const emailNormalizado = String(
-            email || ''
-        ).toLowerCase();
+        const { email, senha } = req.body || {};
+
+        if (
+            typeof email !== 'string' ||
+            typeof senha !== 'string' ||
+            !email.trim() ||
+            !senha
+        ) {
+            return res.status(400).json({
+                erro: 'Email e senha são obrigatórios.'
+            });
+        }
+
+        const emailNormalizado = email.trim().toLowerCase();
 
         const usuario = await Usuario.findOne({
             email: emailNormalizado
@@ -80,7 +156,7 @@ export async function login(req, res) {
         }
 
         const senhaValida = await bcrypt.compare(
-            senha || '',
+            senha,
             usuario.senhaHash
         );
 
@@ -99,8 +175,6 @@ export async function login(req, res) {
             token: tokenPara(usuario)
         });
     } catch (erro) {
-        res.status(500).json({
-            erro: erro.message
-        });
+        responderErro(res, erro);
     }
 }

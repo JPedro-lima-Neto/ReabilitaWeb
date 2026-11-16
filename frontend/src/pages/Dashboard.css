@@ -1,3 +1,4 @@
+
 .dashboard {
     width: 100%;
     max-width: 1450px;
@@ -7,267 +8,240 @@
 .dashboard-boas-vindas {
     display: flex;
     align-items: center;
-    gap: 16px;
-    margin-bottom: 48px;
+    gap: 18px;
+    margin-bottom: 32px;
 }
 
 .avatar-profissional {
-    width: 52px;
-    height: 52px;
+    width: 58px;
+    height: 58px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
-    background:
-        linear-gradient(
-            135deg,
-            #2f69e8,
-            #673ab7
-        );
-    border: 2px solid #2f69e8;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #2f69e8, #673ab7);
     color: #ffffff;
-    font-size: 22px;
+    font-size: 24px;
     font-weight: 700;
 }
 
-.dashboard-boas-vindas h1 {
-    margin: 0 0 4px;
-    color: #171f2d;
-    font-size: 29px;
+.boas-vindas-legenda,
+.secao-legenda {
+    display: block;
+    margin-bottom: 7px;
+    color: #2f69e8;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.boas-vindas-texto h1 {
+    margin: 0 0 7px;
+    color: #17233b;
+    font-size: 28px;
     font-weight: 700;
 }
 
-.dashboard-boas-vindas p {
+.boas-vindas-texto p {
     margin: 0;
     color: #64748b;
-    font-size: 15px;
+    font-size: 14px;
 }
 
-.dashboard-estatisticas {
+.dashboard-resumo {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 18px;
-    margin-bottom: 40px;
+    gap: 16px;
+    margin-bottom: 38px;
 }
 
-.estatistica-card {
-    position: relative;
-    min-height: 122px;
+.resumo-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 105px;
     padding: 20px;
-    overflow: hidden;
     background: #ffffff;
+    border: 1px solid #e5eaf1;
     border-radius: 14px;
-    box-shadow: 0 4px 15px rgba(15, 23, 42, 0.05);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
 }
 
-.estatistica-card::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 4px;
-}
-
-.estatistica-azul::after {
-    background: #2f69e8;
-}
-
-.estatistica-roxo::after {
-    background: #8b5cf6;
-}
-
-.estatistica-laranja::after {
-    background: #f59e0b;
-}
-
-.estatistica-titulo {
-    display: block;
-    margin-bottom: 10px;
-    color: #64748b;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.estatistica-card strong {
-    display: block;
-    margin-bottom: 10px;
-    color: #111827;
-    font-size: 28px;
-    font-weight: 700;
-}
-
-.estatistica-detalhe {
-    color: #64748b;
-    font-size: 12px;
-}
-
-.estatistica-detalhe.verde {
-    color: #16a34a;
-}
-
-.dashboard-acao {
-    width: 78%;
-    min-height: 245px;
-    margin: 0 auto 40px;
-    padding: 44px 38px;
+.resumo-info-icone {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 30px;
-    background: #ffffff;
-    border-radius: 24px;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    justify-content: center;
+    border-radius: 12px;
+    background: #eff6ff;
+    font-size: 21px;
 }
 
-.dashboard-acao-conteudo {
-    flex: 1;
-}
-
-.dashboard-acao h2 {
-    margin: 0 0 18px;
-    color: #263650;
-    font-size: 22px;
-}
-
-.dashboard-acao p {
-    max-width: 600px;
-    margin: 0 0 24px;
-    color: #334155;
-    font-size: 14px;
-    line-height: 1.5;
-}
-
-.dashboard-botoes {
+.resumo-info > div {
     display: flex;
-    gap: 14px;
+    flex-direction: column;
+    gap: 3px;
 }
 
-.dashboard-botoes button {
-    height: 48px;
-    padding: 0 22px;
-    border-radius: 10px;
-    border: none;
+.resumo-info > div > span {
+    color: #64748b;
+    font-size: 12px;
     font-weight: 600;
-    cursor: pointer;
 }
 
-.botao-nova-prescricao {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: #2f69e8;
-    color: #ffffff;
+.resumo-info strong {
+    color: #17233b;
+    font-size: 23px;
 }
 
-.botao-nova-prescricao:hover {
-    background: #2458ca;
+.resumo-info small {
+    color: #94a3b8;
+    font-size: 11px;
 }
 
-.botao-historico {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: #f1f5f9;
-    color: #1e293b;
-    border: 1px solid #dbe2ea !important;
+.dashboard-acoes {
+    margin-bottom: 38px;
 }
 
-.botao-historico:hover {
-    background: #e7edf4;
-}
-
-.dashboard-ilustracao {
-    width: 180px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.hospital {
-    position: relative;
-    width: 96px;
-    height: 118px;
-}
-
-.hospital-corpo {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    width: 86px;
-    height: 98px;
-    padding: 28px 18px 0;
-    background:
-        linear-gradient(
-            180deg,
-            #aaa4bb,
-            #c9bfd7
-        );
-    border-radius: 10px 10px 0 0;
-}
-
-.hospital-corpo span {
-    display: block;
-    width: 100%;
-    height: 6px;
-    margin-bottom: 8px;
-    border-radius: 4px;
-    background: #f0ddff;
-}
-
-.hospital-cruz {
-    position: absolute;
-    z-index: 2;
-    left: 8px;
-    top: 0;
-    width: 38px;
-    height: 38px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border-radius: 8px;
-    background: #ffffff;
-    color: #ec4899;
-    font-size: 28px;
-    font-weight: 700;
-    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
-}
-
-.dashboard-recentes {
-    width: 78%;
-    margin: 0 auto;
-    padding: 28px 32px;
-    background: #ffffff;
-    border-radius: 20px;
-    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
-}
-
-.recentes-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
+.dashboard-secao-header {
     margin-bottom: 20px;
 }
 
+.dashboard-secao-header h2,
 .recentes-header h2 {
-    margin: 0 0 4px;
-    color: #263650;
-    font-size: 19px;
+    margin: 0 0 7px;
+    color: #17233b;
+    font-size: 21px;
 }
 
+.dashboard-secao-header p,
 .recentes-header p {
     margin: 0;
     color: #64748b;
     font-size: 13px;
 }
 
-.recentes-header button {
-    border: none;
-    background: transparent;
+.dashboard-acoes-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.acao-card {
+    min-height: 145px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 22px 18px;
+    border: 1px solid #e1e8f0;
+    border-radius: 16px;
+    background: #ffffff;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.acao-card:hover {
+    transform: translateY(-3px);
+    border-color: #a9c2ed;
+    box-shadow: 0 9px 22px rgba(15, 23, 42, 0.07);
+}
+
+.acao-principal {
+    border-color: #c9d9fa;
+    background: linear-gradient(135deg, #f3f7ff, #ffffff);
+}
+
+.acao-icone {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #e6efff;
     color: #2f69e8;
+    font-size: 22px;
+}
+
+.acao-icone-verde {
+    background: #e8f7ef;
+    color: #15965a;
+}
+
+.acao-icone-roxo {
+    background: #f1ebff;
+    color: #8054d6;
+}
+
+.acao-card-texto {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.acao-card-texto strong {
+    color: #1e293b;
+    font-size: 14px;
+}
+
+.acao-card-texto small {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.acao-seta {
+    flex-shrink: 0;
+    color: #94a3b8;
+    font-size: 20px;
+    transition: transform 0.2s ease;
+}
+
+.acao-card:hover .acao-seta {
+    transform: translateX(4px);
+    color: #2f69e8;
+}
+
+.dashboard-recentes {
+    padding: 30px;
+    background: #ffffff;
+    border: 1px solid #e5eaf1;
+    border-radius: 20px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+}
+
+.recentes-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.botao-ver-todas {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid #dbe5f2;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #2f69e8;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.botao-ver-todas:hover {
+    background: #f3f7ff;
 }
 
 .recentes-lista {
@@ -278,8 +252,8 @@
 .prescricao-recente {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 14px 0;
+    gap: 16px;
+    padding: 17px 0;
     border-bottom: 1px solid #eef2f7;
 }
 
@@ -288,20 +262,23 @@
 }
 
 .prescricao-recente-icone {
-    width: 42px;
-    height: 42px;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #eef4ff;
-    border-radius: 10px;
+    border-radius: 12px;
+    background: #eff5ff;
+    font-size: 20px;
 }
 
 .prescricao-recente-info {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
+    min-width: 0;
 }
 
 .prescricao-recente-info strong {
@@ -314,56 +291,243 @@
     font-size: 12px;
 }
 
-.prescricao-recente-total {
+.prescricao-recente-exercicios {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 95px;
+    justify-content: center;
+}
+
+.prescricao-recente-exercicios strong {
+    color: #334155;
+    font-size: 15px;
+}
+
+.prescricao-recente-exercicios span {
     color: #64748b;
     font-size: 12px;
 }
 
-.dashboard-carregando {
+.botao-baixar-recente {
+    min-width: 112px;
+    height: 36px;
+    padding: 0 12px;
+    border: 1px solid #d7e5f8;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.botao-baixar-recente:hover {
+    background: #dbeafe;
+}
+
+.botao-baixar-recente:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.recentes-vazio {
     display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 45px 20px;
+    text-align: center;
+}
+
+.recentes-vazio > span {
+    margin-bottom: 14px;
+    font-size: 38px;
+}
+
+.recentes-vazio strong {
+    color: #334155;
+    font-size: 15px;
+}
+
+.recentes-vazio p {
+    margin: 8px 0 18px;
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.recentes-vazio button,
+.dashboard-erro button {
+    height: 40px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 9px;
+    background: #2f69e8;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.recentes-vazio button:hover,
+.dashboard-erro button:hover {
+    background: #2458ca;
+}
+
+.ultima-atividade {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 18px;
+    padding-top: 18px;
+    border-top: 1px solid #eef2f7;
+}
+
+.ultima-atividade-ponto {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #22c55e;
+}
+
+.ultima-atividade p {
+    margin: 0;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.ultima-atividade strong {
+    color: #334155;
+}
+
+.dashboard-carregando,
+.dashboard-erro {
+    display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
     min-height: 50vh;
     color: #64748b;
+    text-align: center;
+}
+
+.dashboard-erro > span {
+    margin-bottom: 12px;
+    font-size: 36px;
+}
+
+.dashboard-erro h2 {
+    margin: 0 0 8px;
+    color: #334155;
+    font-size: 20px;
+}
+
+.dashboard-erro p {
+    margin: 0 0 20px;
+    font-size: 14px;
 }
 
 @media (max-width: 1100px) {
-    .dashboard-estatisticas {
+    .dashboard-acoes-grid {
         grid-template-columns: 1fr;
     }
 
-    .dashboard-acao,
-    .dashboard-recentes {
-        width: 100%;
+    .acao-card {
+        min-height: 100px;
     }
 }
 
-@media (max-width: 700px) {
-    .dashboard-boas-vindas h1 {
-        font-size: 23px;
+@media (max-width: 850px) {
+    .dashboard-resumo {
+        grid-template-columns: 1fr;
     }
 
-    .dashboard-acao {
-        flex-direction: column;
+    .resumo-info {
+        min-height: 85px;
+    }
+}
+
+@media (max-width: 650px) {
+    .dashboard-boas-vindas {
         align-items: flex-start;
-        padding: 28px 24px;
+        margin-bottom: 28px;
     }
 
-    .dashboard-ilustracao {
-        display: none;
+    .avatar-profissional {
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        font-size: 20px;
     }
 
-    .dashboard-botoes {
-        width: 100%;
+    .boas-vindas-texto h1 {
+        font-size: 22px;
+    }
+
+    .boas-vindas-texto p {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .dashboard-recentes {
+        padding: 22px 16px;
+        border-radius: 15px;
+    }
+
+    .recentes-header {
+        align-items: flex-start;
+    }
+
+    .recentes-header h2,
+    .dashboard-secao-header h2 {
+        font-size: 18px;
+    }
+
+    .botao-ver-todas {
+        padding: 8px 10px;
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .prescricao-recente {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .prescricao-recente-info {
+        flex: 1;
+    }
+
+    .prescricao-recente-exercicios {
+        min-width: auto;
+        margin-left: 56px;
+    }
+
+    .botao-baixar-recente {
+        margin-left: auto;
+    }
+
+    .acao-card {
+        padding: 17px 14px;
+    }
+
+    .ultima-atividade {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 400px) {
+    .recentes-header {
         flex-direction: column;
     }
 
-    .dashboard-botoes button {
-        width: 100%;
-        justify-content: center;
+    .prescricao-recente-exercicios {
+        margin-left: 0;
     }
 
-    .prescricao-recente-total {
-        display: none;
+    .botao-baixar-recente {
+        width: 100%;
     }
 }

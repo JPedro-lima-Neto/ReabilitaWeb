@@ -1,23 +1,47 @@
+
 import jwt from 'jsonwebtoken';
 
 export function auth(req, res, next) {
-    const header = req.headers.authorization || '';
+    const secret = process.env.JWT_SECRET;
 
-    const [tipo, token] = header.split(' ');
+    if (!secret) {
+        return res.status(500).json({
+            erro: 'Configuração de autenticação indisponível.'
+        });
+    }
 
-    if (tipo !== 'Bearer' || !token) {
+    const authorization = req.headers.authorization;
+
+    if (!authorization) {
         return res.status(401).json({
             erro: 'Token não informado.'
         });
     }
 
-    try {
-        req.usuario = jwt.verify(
-            token,
-            process.env.JWT_SECRET
-        );
+    const partes = authorization.trim().split(/\s+/);
 
-        next();
+    if (
+        partes.length !== 2 ||
+        partes[0] !== 'Bearer' ||
+        !partes[1]
+    ) {
+        return res.status(401).json({
+            erro: 'Formato do token inválido.'
+        });
+    }
+
+    try {
+        const payload = jwt.verify(partes[1], secret);
+
+        if (!payload || typeof payload !== 'object') {
+            return res.status(401).json({
+                erro: 'Token inválido ou expirado.'
+            });
+        }
+
+        req.usuario = payload;
+
+        return next();
     } catch {
         return res.status(401).json({
             erro: 'Token inválido ou expirado.'

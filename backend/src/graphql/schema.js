@@ -1,3 +1,4 @@
+
 export const typeDefs = `
     type Usuario {
         id: ID!
@@ -16,7 +17,7 @@ export const typeDefs = `
         id: ID!
         categoria: String!
         nome: String!
-        descricao: String!
+        descricao: String
     }
 
     type ItemPrescricao {
@@ -43,15 +44,10 @@ export const typeDefs = `
         pacientes: [Paciente!]!
         paciente(id: ID!): Paciente
 
-        exercicios(
-            categoria: String
-        ): [Exercicio!]!
+        exercicios(categoria: String): [Exercicio!]!
 
         prescricoes: [Prescricao!]!
-
-        prescricao(
-            id: ID!
-        ): Prescricao
+        prescricao(id: ID!): Prescricao
 
         dashboard: Dashboard!
     }

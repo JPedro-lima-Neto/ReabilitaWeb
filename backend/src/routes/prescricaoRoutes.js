@@ -1,4 +1,6 @@
+
 import { Router } from 'express';
+
 import {
     listar,
     obter,
@@ -10,34 +12,14 @@ import {
 
 const router = Router();
 
-router.get(
-    '/',
-    listar
-);
+router.get('/', listar);
+router.get('/:id/pdf', pdf);
+router.get('/:id', obter);
 
-router.get(
-    '/:id/pdf',
-    pdf
-);
+router.post('/', criar);
 
-router.get(
-    '/:id',
-    obter
-);
+router.put('/:id', atualizar);
 
-router.post(
-    '/',
-    criar
-);
-
-router.put(
-    '/:id',
-    atualizar
-);
-
-router.delete(
-    '/:id',
-    remover
-);
+router.delete('/:id', remover);
 
 export default router;

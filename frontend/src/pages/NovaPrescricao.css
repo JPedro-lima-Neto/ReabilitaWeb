@@ -1,490 +1,925 @@
-.nova-prescricao {
+.np-pagina {
     width: 100%;
-    max-width: 1160px;
+    max-width: 1280px;
     margin: 0 auto;
 }
 
-.nova-prescricao-header {
+.np-topo {
+    margin-bottom: 28px;
+}
+
+.np-topo h1 {
+    margin: 0 0 8px;
+    color: #14213d;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+.np-topo p {
+    margin: 0;
+    color: #52627a;
+    font-size: 15px;
+}
+
+.np-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px;
+    align-items: start;
+}
+
+.np-principal {
     display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
+    flex-direction: column;
     gap: 20px;
+    min-width: 0;
+}
+
+.np-bloco {
+    padding: 26px;
+    background: #ffffff;
+    border: 1px solid #e3e9f1;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.np-bloco-cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
     margin-bottom: 18px;
 }
 
-.nova-prescricao-header h1 {
-    margin: 0 0 12px;
-    color: #1e293b;
-    font-size: 25px;
-}
-
-.nova-prescricao-header p {
+.np-bloco-cabecalho h2 {
     margin: 0;
-    color: #334155;
-    font-size: 16px;
-}
-
-.nova-prescricao-header > span {
-    color: #64748b;
-    font-size: 13px;
-}
-
-.bloco-paciente {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 20px;
-    padding: 22px 20px;
-    border: 1px solid #dbe3ed;
-    border-radius: 15px;
-    background: #f8fafc;
-}
-
-.campo-paciente {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.campo-paciente label {
-    color: #172033;
-    font-size: 16px;
+    color: #14213d;
+    font-size: 18px;
     font-weight: 700;
 }
 
-.campo-paciente input,
-.campo-paciente select {
-    height: 52px;
-    padding: 0 15px;
-    border: 1px solid #ccd7e5;
-    border-radius: 13px;
-    background: #ffffff;
-    color: #334155;
-    font-size: 15px;
-    outline: none;
+.np-contagem {
+    color: #8493a8;
+    font-size: 13px;
 }
 
-.campo-paciente input:focus,
-.campo-paciente select:focus {
-    border-color: #2f69e8;
-    box-shadow: 0 0 0 3px rgba(47, 105, 232, 0.08);
-}
-
-.divisor-prescricao {
-    height: 1px;
-    margin: 30px 0;
-    background: #e5eaf1;
-}
-
-.categoria-prescricao {
-    margin-bottom: 35px;
-}
-
-.categoria-prescricao h2 {
-    margin: 0 0 18px;
-    color: #24334c;
-    font-size: 20px;
-}
-
-.grade-exercicios {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-}
-
-.card-exercicio {
-    min-height: 145px;
-    padding: 20px 22px;
-    border: 1px solid #dce4ef;
-    border-radius: 17px;
-    background: #ffffff;
-    transition:
-        border-color 0.2s ease,
-        box-shadow 0.2s ease,
-        transform 0.2s ease;
-}
-
-.card-exercicio:hover {
-    border-color: #b8c8dc;
-    box-shadow: 0 7px 18px rgba(15, 23, 42, 0.06);
-    transform: translateY(-1px);
-}
-
-.card-exercicio.selecionado {
-    border-color: #2f69e8;
-    box-shadow: 0 0 0 2px rgba(47, 105, 232, 0.08);
-}
-
-.exercicio-check {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    color: #1f2c43;
+.np-botao-texto {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid #d3e2fb;
+    border-radius: 10px;
+    background: #eff5ff;
+    color: #2458ca;
+    font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
 }
 
-.exercicio-check input {
-    width: 14px;
-    height: 14px;
-    margin-top: 3px;
-    flex-shrink: 0;
+.np-botao-texto:hover {
+    background: #dfeafd;
 }
 
-.exercicio-check strong {
-    font-size: 15px;
-    line-height: 1.4;
+.np-campos-paciente {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    gap: 18px;
 }
 
-.card-exercicio p {
-    margin: 8px 0 0 25px;
-    color: #64748b;
-    font-size: 13px;
-    font-style: italic;
-    line-height: 1.45;
-}
-
-.dosagem-area {
-    margin: 18px 0 0 25px;
-    padding-top: 14px;
-    border-top: 1px solid #edf1f6;
-}
-
-.dosagem-area label {
-    display: block;
-    margin-bottom: 7px;
-    color: #334155;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.dosagem-area input {
-    width: 100%;
-    height: 38px;
-    padding: 0 10px;
-    border: 1px solid #cfd8e6;
-    border-radius: 8px;
-    color: #334155;
-    outline: none;
-}
-
-.dosagem-area input:focus {
-    border-color: #2f69e8;
-}
-
-.orientacoes-prescricao {
+.np-campo {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    margin-top: 10px;
-    padding: 22px;
-    border-radius: 15px;
-    background: #f8fafc;
-    border: 1px solid #dbe3ed;
+    gap: 8px;
+    margin-bottom: 16px;
 }
 
-.orientacoes-prescricao label {
-    color: #1f2937;
-    font-size: 15px;
-    font-weight: 700;
+.np-campos-paciente .np-campo {
+    margin-bottom: 0;
 }
 
-.orientacoes-prescricao textarea {
-    min-height: 110px;
-    resize: vertical;
-    padding: 14px;
-    border: 1px solid #ccd7e5;
-    border-radius: 10px;
-    background: #ffffff;
-    color: #334155;
-    outline: none;
-}
-
-.orientacoes-prescricao textarea:focus {
-    border-color: #2f69e8;
-}
-
-.acoes-prescricao {
-    display: flex;
-    justify-content: flex-end;
-    gap: 12px;
-    margin: 25px 0 50px;
-}
-
-.acoes-prescricao button {
-    min-width: 150px;
-    height: 46px;
-    border-radius: 9px;
+.np-campo label,
+.np-rotulo {
+    color: #2b3a55;
+    font-size: 13px;
     font-weight: 600;
 }
 
-.botao-cancelar {
-    border: 1px solid #d5dde8;
+.np-campo input,
+.np-campo select {
+    height: 46px;
+    padding: 0 14px;
+    border: 1px solid #dbe4ef;
+    border-radius: 12px;
+    background: #f6f8fb;
+    color: #1f2d44;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.np-campo input:focus,
+.np-campo select:focus,
+.np-textarea:focus {
     background: #ffffff;
-    color: #475569;
+    border-color: #2f69e8;
+    box-shadow: 0 0 0 4px rgba(47, 105, 232, 0.1);
 }
 
-.botao-cancelar:hover {
-    background: #f8fafc;
+.np-busca {
+    position: relative;
+    margin-bottom: 14px;
 }
 
-.botao-salvar-prescricao {
+.np-busca-icone {
+    position: absolute;
+    top: 50%;
+    left: 15px;
+    transform: translateY(-50%);
+    color: #8493a8;
+    pointer-events: none;
+}
+
+.np-busca input {
+    width: 100%;
+    height: 48px;
+    padding: 0 44px;
+    border: 1px solid #dbe4ef;
+    border-radius: 12px;
+    background: #f6f8fb;
+    color: #1f2d44;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.np-busca input:focus {
+    background: #ffffff;
+    border-color: #2f69e8;
+    box-shadow: 0 0 0 4px rgba(47, 105, 232, 0.1);
+}
+
+.np-busca-limpar {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
     border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.np-busca-limpar:hover {
+    background: #e8eef6;
+}
+
+.np-categorias {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 22px;
+    padding-bottom: 4px;
+    overflow-x: auto;
+}
+
+.np-categorias button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex: none;
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid #dbe4ef;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #52627a;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.np-categorias button:hover {
+    border-color: #b8c8dc;
+    color: #1f2d44;
+}
+
+.np-categorias button.ativo {
     background: #2f69e8;
+    border-color: #2f69e8;
     color: #ffffff;
 }
 
-.botao-salvar-prescricao:hover:not(:disabled) {
-    background: #2458ca;
+.np-categorias em {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #e6eefc;
+    color: #2458ca;
+    font-size: 11px;
+    font-style: normal;
 }
 
-.botao-salvar-prescricao:disabled {
-    background: #a8b8d4;
-    cursor: not-allowed;
+.np-categorias button.ativo em {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
 }
 
-.erro-prescricao {
-    margin: 20px 0 0;
-    padding: 12px;
-    border-radius: 8px;
-    background: #fef2f2;
-    color: #b91c1c;
+.np-grupo + .np-grupo {
+    margin-top: 26px;
+}
+
+.np-grupo h3 {
+    margin: 0 0 14px;
+    color: #52627a;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.np-grade {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.np-card {
+    padding: 16px 18px;
+    border: 1px solid #dfe6f0;
+    border-radius: 14px;
+    background: #ffffff;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.np-card:hover {
+    border-color: #b8c8dc;
+}
+
+.np-card.selecionado {
+    border-color: #2f69e8;
+    background: #f7faff;
+}
+
+.np-card-topo {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+}
+
+.np-card-topo input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.np-check {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    border: 2px solid #c5d2e2;
+    border-radius: 7px;
+    background: #ffffff;
+    color: transparent;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.np-card.selecionado .np-check {
+    background: #2f69e8;
+    border-color: #2f69e8;
+    color: #ffffff;
+}
+
+.np-card-topo input:focus-visible + .np-check {
+    outline: 3px solid rgba(47, 105, 232, 0.35);
+    outline-offset: 2px;
+}
+
+.np-card-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.np-card-texto strong {
+    color: #14213d;
+    font-size: 14px;
+    line-height: 1.35;
+}
+
+.np-card-texto small {
+    display: -webkit-box;
+    overflow: hidden;
+    color: #64748b;
+    font-size: 12.5px;
+    line-height: 1.45;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.np-dosagem {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #e3eaf5;
+}
+
+.np-dosagem-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.np-dosagem-campo:last-child {
+    grid-column: 1 / -1;
+}
+
+.np-dosagem-campo label {
+    color: #52627a;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.np-dosagem-campo input,
+.np-dosagem-campo select {
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid #cfd9e7;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #1f2d44;
+    font-size: 13px;
+    outline: none;
+}
+
+.np-dosagem-campo input:focus,
+.np-dosagem-campo select:focus {
+    border-color: #2f69e8;
+    box-shadow: 0 0 0 3px rgba(47, 105, 232, 0.1);
+}
+
+.np-esqueleto {
+    height: 84px;
+    border-radius: 14px;
+    background: linear-gradient(90deg, #f1f4f9 25%, #e8edf5 50%, #f1f4f9 75%);
+    background-size: 200% 100%;
+    animation: np-brilho 1.4s ease-in-out infinite;
+}
+
+@keyframes np-brilho {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+.np-vazio {
+    padding: 36px 16px;
     text-align: center;
 }
 
-@media (max-width: 1050px) {
-    .grade-exercicios {
-        grid-template-columns: repeat(2, 1fr);
-    }
+.np-vazio strong {
+    display: block;
+    margin-bottom: 6px;
+    color: #14213d;
+    font-size: 16px;
 }
 
-@media (max-width: 760px) {
-    .nova-prescricao-header {
-        flex-direction: column;
-    }
-
-    .bloco-paciente {
-        grid-template-columns: 1fr;
-    }
-
-    .grade-exercicios {
-        grid-template-columns: 1fr;
-    }
-
-    .acoes-prescricao {
-        flex-direction: column;
-    }
-
-    .acoes-prescricao button {
-        width: 100%;
-    }
-}
-.configuracao-pdf {
-    margin-top: 30px;
-    padding: 28px;
-    background: #ffffff;
-    border: 1px solid #dbe3ed;
-    border-radius: 18px;
-}
-
-.configuracao-pdf-header {
-    margin-bottom: 22px;
-}
-
-.configuracao-pdf-header h2 {
-    margin: 0 0 7px;
-    color: #17233b;
-    font-size: 21px;
-}
-
-.configuracao-pdf-header p {
+.np-vazio p {
     margin: 0;
-    color: #64748b;
+    color: #52627a;
     font-size: 14px;
 }
 
-.modelos-pdf {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
-    margin-bottom: 30px;
+.np-textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 14px;
+    resize: vertical;
+    border: 1px solid #dbe4ef;
+    border-radius: 12px;
+    background: #f6f8fb;
+    color: #1f2d44;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    outline: none;
 }
 
-.modelo-pdf-card {
-    min-height: 145px;
+.np-pdf-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: #14213d;
+    text-align: left;
+    cursor: pointer;
+}
+
+.np-pdf-toggle span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.np-pdf-toggle strong {
+    font-size: 18px;
+}
+
+.np-pdf-toggle small {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.np-pdf-toggle svg {
+    flex: none;
+    color: #64748b;
+    transition: transform 0.2s ease;
+}
+
+.np-pdf-toggle svg.girado {
+    transform: rotate(180deg);
+}
+
+.np-pdf {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #e9eef5;
+}
+
+.np-modelos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.np-modelo {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 18px;
+    gap: 6px;
+    padding: 20px 14px;
+    border: 1px solid #dbe4ef;
+    border-radius: 14px;
     background: #ffffff;
-    color: #334155;
-    border: 1px solid #dbe3ed;
-    border-radius: 13px;
+    color: #52627a;
     text-align: center;
-    transition:
-        border-color 0.2s ease,
-        background 0.2s ease,
-        box-shadow 0.2s ease;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
 }
 
-.modelo-pdf-card:hover {
+.np-modelo:hover {
     border-color: #8eb1ed;
     background: #f8fbff;
 }
 
-.modelo-pdf-card.ativo {
-    border: 2px solid #2f69e8;
+.np-modelo.ativo {
+    border-color: #2f69e8;
     background: #f1f6ff;
-    box-shadow: 0 0 0 3px rgba(47, 105, 232, 0.07);
+    box-shadow: 0 0 0 3px rgba(47, 105, 232, 0.08);
+    color: #2458ca;
 }
 
-.modelo-pdf-icone {
-    font-size: 30px;
+.np-modelo strong {
+    color: #14213d;
+    font-size: 14px;
 }
 
-.modelo-pdf-card strong {
-    color: #17233b;
-    font-size: 15px;
-}
-
-.modelo-pdf-card small {
+.np-modelo small {
     color: #64748b;
     font-size: 12px;
     line-height: 1.4;
 }
 
-.configuracao-pdf-grid {
+.np-pdf-grade {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 30px;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 20px;
 }
 
-.configuracao-pdf-bloco {
-    padding: 22px;
-    background: #f8fafc;
-    border: 1px solid #e1e7ef;
+.np-pdf-coluna {
+    padding: 20px;
+    border: 1px solid #e3e9f1;
     border-radius: 14px;
+    background: #f8fafc;
 }
 
-.configuracao-pdf-bloco h3 {
-    margin: 0 0 20px;
+.np-pdf-coluna h3 {
+    margin: 0 0 16px;
     padding-bottom: 10px;
-    border-bottom: 1px solid #dde5ee;
+    border-bottom: 1px solid #e1e7ef;
     color: #26344d;
-    font-size: 15px;
+    font-size: 14px;
 }
 
-.opcao-pdf {
+.np-opcao {
     display: flex;
     align-items: flex-start;
     gap: 11px;
-    margin-bottom: 17px;
+    margin-bottom: 14px;
     cursor: pointer;
 }
 
-.opcao-pdf input {
+.np-opcao input {
+    flex: none;
     width: 16px;
     height: 16px;
     margin-top: 2px;
-    flex-shrink: 0;
 }
 
-.opcao-pdf span {
+.np-opcao span {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
 }
 
-.opcao-pdf strong {
+.np-opcao strong {
     color: #26344d;
     font-size: 13px;
 }
 
-.opcao-pdf small {
+.np-opcao small {
     color: #748197;
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.4;
 }
 
-.campo-configuracao-pdf {
-    margin-bottom: 18px;
-}
-
-.campo-configuracao-pdf > label {
-    display: block;
-    margin-bottom: 7px;
-    color: #334155;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.campo-configuracao-pdf select {
-    width: 100%;
-    height: 42px;
-    padding: 0 12px;
-    border: 1px solid #ccd7e5;
-    border-radius: 9px;
-    background: #ffffff;
-    color: #334155;
-    outline: none;
-}
-
-.campo-configuracao-pdf select:focus {
-    border-color: #2f69e8;
-}
-
-.cores-pdf {
+.np-cores {
     display: flex;
     gap: 12px;
 }
 
-.cor-pdf {
+.np-cor {
     width: 36px;
     height: 36px;
     padding: 0;
     border: 3px solid transparent;
-    border-radius: 9px;
+    border-radius: 10px;
+    cursor: pointer;
 }
 
-.cor-pdf.ativo {
+.np-cor.ativo {
     border-color: #ffffff;
-    box-shadow:
-        0 0 0 2px #2f69e8,
-        0 3px 8px rgba(15, 23, 42, 0.12);
+    box-shadow: 0 0 0 2px #2f69e8, 0 3px 8px rgba(15, 23, 42, 0.12);
 }
 
-.cor-azul {
+.np-cor-azul {
     background: #1a438e;
 }
 
-.cor-verde {
+.np-cor-verde {
     background: #16a34a;
 }
 
-.cor-roxo {
+.np-cor-roxo {
     background: #7c3aed;
 }
 
-.cor-preto {
+.np-cor-preto {
     background: #1f2937;
 }
 
-.outras-opcoes-titulo {
-    margin-top: 30px !important;
+.np-botao-secundario {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 42px;
+    margin-top: 4px;
+    border: 1px solid #dbe4ef;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #42526e;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
 }
 
-@media (max-width: 900px) {
-    .configuracao-pdf-grid {
-        grid-template-columns: 1fr;
+.np-botao-secundario:hover {
+    background: #f1f4f9;
+}
+
+.np-resumo {
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 48px);
+    background: #ffffff;
+    border: 1px solid #e3e9f1;
+    border-radius: 20px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    overflow: hidden;
+}
+
+.np-resumo-cabecalho {
+    padding: 22px 22px 16px;
+    border-bottom: 1px solid #e9eef5;
+}
+
+.np-resumo-cabecalho h2 {
+    margin: 0 0 4px;
+    color: #14213d;
+    font-size: 18px;
+}
+
+.np-resumo-cabecalho p {
+    margin: 0;
+    overflow: hidden;
+    color: #52627a;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.np-resumo-lista {
+    flex: 1;
+    min-height: 120px;
+    padding: 8px 12px;
+    overflow-y: auto;
+}
+
+.np-resumo-vazio {
+    margin: 0;
+    padding: 20px 10px;
+    color: #8493a8;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.np-resumo-lista ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.np-resumo-lista li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 8px;
+    border-radius: 12px;
+}
+
+.np-resumo-lista li:hover {
+    background: #f6f8fb;
+}
+
+.np-ordem {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #e6eefc;
+    color: #2458ca;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.np-resumo-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.np-resumo-info strong {
+    display: block;
+    overflow: hidden;
+    color: #14213d;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.np-resumo-info small {
+    display: block;
+    overflow: hidden;
+    margin-top: 2px;
+    color: #8493a8;
+    font-size: 11.5px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.np-resumo-acoes {
+    display: flex;
+    flex: none;
+    gap: 2px;
+}
+
+.np-resumo-acoes button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.np-resumo-acoes button:hover:not(:disabled) {
+    background: #e8eef6;
+    color: #1f2d44;
+}
+
+.np-resumo-acoes button.remover:hover {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.np-resumo-acoes button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.np-erro {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0 16px 12px;
+    padding: 10px 12px;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    background: #fef2f2;
+    color: #b42318;
+    font-size: 13px;
+}
+
+.np-erro svg {
+    flex: none;
+    margin-top: 1px;
+}
+
+.np-resumo-rodape {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 20px 20px;
+    border-top: 1px solid #e9eef5;
+    background: #fbfcfe;
+}
+
+.np-total {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.np-total strong {
+    color: #14213d;
+    font-size: 28px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.np-total span {
+    color: #52627a;
+    font-size: 14px;
+}
+
+.np-botao-salvar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 48px;
+    border: none;
+    border-radius: 12px;
+    background: #2f69e8;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(47, 105, 232, 0.22);
+    transition: background 0.2s ease;
+}
+
+.np-botao-salvar:hover:not(:disabled) {
+    background: #2458ca;
+}
+
+.np-botao-salvar:disabled {
+    background: #a8b8d4;
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.np-botao-cancelar {
+    height: 42px;
+    border: 1px solid #dbe4ef;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #475569;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.np-botao-cancelar:hover {
+    background: #f6f8fb;
+}
+
+.np-botao-salvar:focus-visible,
+.np-botao-cancelar:focus-visible,
+.np-botao-texto:focus-visible,
+.np-botao-secundario:focus-visible,
+.np-categorias button:focus-visible,
+.np-modelo:focus-visible,
+.np-cor:focus-visible,
+.np-pdf-toggle:focus-visible,
+.np-resumo-acoes button:focus-visible,
+.np-busca-limpar:focus-visible {
+    outline: 3px solid rgba(47, 105, 232, 0.35);
+    outline-offset: 2px;
+}
+
+.girando {
+    animation: np-girar 0.8s linear infinite;
+}
+
+@keyframes np-girar {
+    to {
+        transform: rotate(360deg);
     }
 }
 
-@media (max-width: 700px) {
-    .modelos-pdf {
+@media (max-width: 1150px) {
+    .np-layout {
         grid-template-columns: 1fr;
     }
 
-    .configuracao-pdf {
-        padding: 20px;
+    .np-resumo {
+        position: static;
+        max-height: none;
+    }
+}
+
+@media (max-width: 800px) {
+    .np-topo h1 {
+        font-size: 24px;
+    }
+
+    .np-bloco {
+        padding: 20px 16px;
+    }
+
+    .np-campos-paciente,
+    .np-grade,
+    .np-pdf-grade {
+        grid-template-columns: 1fr;
+    }
+
+    .np-modelos {
+        grid-template-columns: 1fr;
+    }
+
+    .np-botao-texto {
+        width: 100%;
+        justify-content: center;
+        height: auto;
+        min-height: 38px;
+        padding: 8px 14px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .girando,
+    .np-esqueleto {
+        animation: none;
     }
 }

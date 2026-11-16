@@ -1,3 +1,4 @@
+
 import mongoose from 'mongoose';
 
 const usuarioSchema = new mongoose.Schema(
@@ -7,7 +8,6 @@ const usuarioSchema = new mongoose.Schema(
             required: true,
             trim: true
         },
-
         email: {
             type: String,
             required: true,
@@ -15,18 +15,13 @@ const usuarioSchema = new mongoose.Schema(
             lowercase: true,
             trim: true
         },
-
         senhaHash: {
             type: String,
             required: true
         },
-
         tipo: {
             type: String,
-            enum: [
-                'profissional',
-                'admin'
-            ],
+            enum: ['profissional', 'admin'],
             default: 'profissional'
         }
     },
@@ -35,7 +30,4 @@ const usuarioSchema = new mongoose.Schema(
     }
 );
 
-export default mongoose.model(
-    'Usuario',
-    usuarioSchema
-);
+export default mongoose.model('Usuario', usuarioSchema);

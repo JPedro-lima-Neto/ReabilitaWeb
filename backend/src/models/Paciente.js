@@ -1,3 +1,4 @@
+
 import mongoose from 'mongoose';
 
 const pacienteSchema = new mongoose.Schema(
@@ -5,15 +6,18 @@ const pacienteSchema = new mongoose.Schema(
         cpf: {
             type: String,
             required: true,
-            trim: true
+            trim: true,
+            set: valor => valor?.replace(/\D/g, ''),
+            validate: {
+                validator: cpf => /^\d{11}$/.test(cpf),
+                message: 'O CPF deve possuir 11 dígitos.'
+            }
         },
-
         nome: {
             type: String,
             required: true,
             trim: true
         },
-
         usuario: {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'Usuario',
@@ -35,7 +39,4 @@ pacienteSchema.index(
     }
 );
 
-export default mongoose.model(
-    'Paciente',
-    pacienteSchema
-);
+export default mongoose.model('Paciente', pacienteSchema);
