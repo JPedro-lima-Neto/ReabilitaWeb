@@ -19,8 +19,15 @@ export default function Login() {
         try {
             await login(email, senha);
             navigate('/');
-        } catch {
-            setErro('Email ou senha inválidos.');
+        } catch (falha) {
+            if (falha.response?.status === 429) {
+                setErro(
+                    falha.response.data?.erro ||
+                    'Muitas tentativas de login. Tente novamente mais tarde.'
+                );
+            } else {
+                setErro('Email ou senha inválidos.');
+            }
         }
     }
 

@@ -13,7 +13,6 @@ export default function Pacientes() {
     const [mostrarCadastro, setMostrarCadastro] = useState(false);
     const [nome, setNome] = useState('');
     const [cpf, setCpf] = useState('');
-    const [cartaoSus, setCartaoSus] = useState('');
     const [erroCadastro, setErroCadastro] = useState('');
 
     function carregarDados() {
@@ -61,12 +60,10 @@ export default function Pacientes() {
         return pacientes.filter((paciente) => {
             const nomePaciente = paciente.nome?.toLowerCase() || '';
             const cpfPaciente = paciente.cpf?.replace(/\D/g, '') || '';
-            const susPaciente = paciente.cartaoSus?.replace(/\D/g, '') || '';
 
             return (
                 nomePaciente.includes(termo) ||
-                cpfPaciente.includes(numeros) ||
-                susPaciente.includes(numeros)
+                cpfPaciente.includes(numeros)
             );
         });
     }, [pacientes, busca]);
@@ -114,24 +111,14 @@ export default function Pacientes() {
             .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
     }
 
-    function formatarCartaoSus(valor) {
-        return valor.replace(/\D/g, '').slice(0, 15);
-    }
-
     async function cadastrarPaciente(e) {
         e.preventDefault();
         setErroCadastro('');
 
         const dadosPaciente = {
             nome: nome.trim(),
-            cpf: cpf.replace(/\D/g, ''),
-            cartaoSus: cartaoSus.replace(/\D/g, '')
+            cpf: cpf.replace(/\D/g, '')
         };
-
-        if (dadosPaciente.cartaoSus.length !== 15) {
-            setErroCadastro('O Cartão SUS deve conter 15 números.');
-            return;
-        }
 
         try {
             const response = await api.post('/pacientes', dadosPaciente);
@@ -145,7 +132,6 @@ export default function Pacientes() {
 
             setNome('');
             setCpf('');
-            setCartaoSus('');
             setMostrarCadastro(false);
         } catch (erro) {
             setErroCadastro(
@@ -159,7 +145,6 @@ export default function Pacientes() {
         setMostrarCadastro(false);
         setNome('');
         setCpf('');
-        setCartaoSus('');
         setErroCadastro('');
     }
 
@@ -290,25 +275,6 @@ export default function Pacientes() {
                             />
                         </div>
 
-                        <div>
-                            <label htmlFor="sus-paciente">
-                                Cartão Nacional de Saúde (SUS)
-                            </label>
-                            <input
-                                id="sus-paciente"
-                                type="text"
-                                placeholder="Digite os 15 números"
-                                value={cartaoSus}
-                                onChange={(e) => setCartaoSus(formatarCartaoSus(e.target.value))}
-                                maxLength={15}
-                                inputMode="numeric"
-                                required
-                            />
-                            <small className="ajuda-cartao-sus">
-                                Informe os 15 dígitos do Cartão SUS.
-                            </small>
-                        </div>
-
                         {erroCadastro && (
                             <p className="erro-cadastro-paciente">
                                 {erroCadastro}
@@ -402,11 +368,6 @@ export default function Pacientes() {
                                     <p>
                                         <strong>CPF:</strong>{' '}
                                         {pacienteSelecionado.cpf}
-                                    </p>
-
-                                    <p>
-                                        <strong>Cartão SUS:</strong>{' '}
-                                        {pacienteSelecionado.cartaoSus || 'Não informado'}
                                     </p>
                                 </div>
                             </div>

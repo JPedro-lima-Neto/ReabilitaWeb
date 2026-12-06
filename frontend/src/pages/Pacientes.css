@@ -95,11 +95,6 @@
     color: #a0aec0;
 }
 
-.ajuda-cartao-sus {
-    color: #64748b;
-    font-size: 11px;
-}
-
 .acoes-cadastro-paciente {
     display: grid !important;
     grid-template-columns: 1fr 1fr;
