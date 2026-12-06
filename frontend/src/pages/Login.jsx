@@ -28,11 +28,15 @@ export default function Login() {
         <div className="login-page">
             <div className="login-card">
                 <div className="login-icon">
-                    🩺
+                    <img
+                        src="/logo-icone.svg"
+                        alt="ReabilitaWEB"
+                        className="login-logo"
+                    />
                 </div>
 
                 <h1>
-                    Reabilitação Ativa
+                    ReabilitaWEB
                 </h1>
 
                 <p className="login-subtitulo">

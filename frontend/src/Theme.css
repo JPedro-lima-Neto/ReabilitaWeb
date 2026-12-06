@@ -1,0 +1,375 @@
+/*
+ * Tema visual do ReabilitaWEB (modernização).
+ * Só altera aparência (cores, sombras, bordas arredondadas, transições).
+ * Não muda layout, tamanhos, espaçamentos nem comportamento.
+ * Para voltar ao visual anterior, basta remover o import de Theme.css em main.jsx.
+ */
+
+:root {
+    --rw-azul: #1a438e;
+    --rw-azul-claro: #2f69e8;
+    --rw-azul-escuro: #153875;
+    --rw-verde: #19b5a5;
+    --rw-verde-escuro: #0e7c71;
+    --rw-texto: #1b2b45;
+    --rw-borda: rgba(26, 67, 142, 0.1);
+    --rw-sombra: 0 10px 30px -14px rgba(26, 67, 142, 0.22), 0 2px 6px rgba(26, 67, 142, 0.05);
+    --rw-sombra-hover: 0 18px 36px -14px rgba(26, 67, 142, 0.3), 0 4px 10px rgba(26, 67, 142, 0.07);
+    --rw-gradiente: linear-gradient(135deg, #1a438e 0%, #2f69e8 100%);
+    --rw-gradiente-hover: linear-gradient(135deg, #153875 0%, #2559cc 100%);
+}
+
+@keyframes rw-aparecer {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes rw-pulso {
+    0% {
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45);
+    }
+
+    100% {
+        box-shadow: 0 0 0 9px rgba(34, 197, 94, 0);
+    }
+}
+
+@media screen {
+    html {
+        background: #f3f7fc;
+    }
+
+    :root {
+        font-family: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+        color: var(--rw-texto);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+        background: rgba(25, 181, 165, 0.25);
+    }
+
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: #c3d0e6 transparent;
+    }
+
+    /* ---------- Fundo e estrutura ---------- */
+    #root .app-layout {
+        background:
+            radial-gradient(900px 480px at 92% -8%, rgba(25, 181, 165, 0.14), transparent 62%),
+            radial-gradient(900px 560px at -8% 8%, rgba(47, 105, 232, 0.13), transparent 62%),
+            #f3f7fc;
+    }
+
+    #root .conteudo-area {
+        animation: rw-aparecer 0.35s ease both;
+    }
+
+    #root .conteudo-header h1 {
+        color: #0f2a5c;
+    }
+
+    #root .conteudo-breadcrumb {
+        color: #7a8aa6;
+    }
+
+    /* ---------- Menu lateral ---------- */
+    #root .sidebar {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(244, 249, 255, 0.92) 100%);
+        border-right: 1px solid var(--rw-borda);
+        box-shadow: 10px 0 34px -22px rgba(26, 67, 142, 0.35);
+        backdrop-filter: blur(14px);
+    }
+
+    #root .sidebar-logo {
+        background: none;
+        box-shadow: 0 8px 18px -6px rgba(26, 67, 142, 0.45);
+        overflow: hidden;
+    }
+
+    #root .sidebar-logo img {
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+
+    #root .sidebar-brand-text strong {
+        color: var(--rw-azul);
+    }
+
+    #root .sidebar-separador {
+        background: linear-gradient(90deg, transparent, rgba(26, 67, 142, 0.18), transparent);
+    }
+
+    #root .sidebar-section-title {
+        color: #8da0bf;
+    }
+
+    #root .sidebar-link {
+        color: #5b6c8a;
+    }
+
+    #root .sidebar-link:hover {
+        background: rgba(47, 105, 232, 0.08);
+        color: var(--rw-azul-claro);
+    }
+
+    #root .sidebar-link.ativo {
+        background: linear-gradient(135deg, rgba(47, 105, 232, 0.15), rgba(25, 181, 165, 0.12));
+        color: var(--rw-azul);
+        box-shadow: inset 3px 0 0 var(--rw-verde);
+    }
+
+    #root .sidebar-link.ativo .sidebar-icon {
+        color: var(--rw-azul-claro);
+    }
+
+    #root .sidebar-user-avatar {
+        background: linear-gradient(135deg, var(--rw-azul), var(--rw-verde));
+        color: #ffffff;
+        box-shadow: 0 6px 14px -6px rgba(26, 67, 142, 0.5);
+    }
+
+    #root .sidebar-footer {
+        border-top-color: rgba(26, 67, 142, 0.1);
+    }
+
+    #root .sidebar-sair:hover {
+        background: #ffecec;
+    }
+
+    /* ---------- Cartões e painéis ---------- */
+    #root .resumo-info,
+    #root .acao-card,
+    #root .dashboard-recentes,
+    #root .historico-resumo,
+    #root .historico-painel,
+    #root .filtro-pacientes,
+    #root .historico-clinico,
+    #root .atendimento-card,
+    #root .np-bloco,
+    #root .np-resumo,
+    #root .np-card,
+    #root .paciente-item,
+    #root .resumo-card {
+        border-color: var(--rw-borda);
+        box-shadow: var(--rw-sombra);
+        transition: box-shadow 0.25s ease, transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    #root .resumo-card {
+        background: linear-gradient(180deg, #ffffff, #f5f9ff);
+    }
+
+    #root .acao-card:hover,
+    #root .np-card:hover,
+    #root .paciente-item:hover {
+        border-color: rgba(47, 105, 232, 0.35);
+        box-shadow: var(--rw-sombra-hover);
+        transform: translateY(-2px);
+    }
+
+    #root .acao-principal {
+        background: linear-gradient(135deg, #e9f1ff 0%, #e4f8f5 100%);
+        border-color: rgba(47, 105, 232, 0.28);
+    }
+
+    #root .paciente-item.ativo,
+    #root .np-card.selecionado {
+        border-color: var(--rw-azul-claro);
+        background: linear-gradient(135deg, #f1f6ff, #eefaf8);
+        box-shadow: 0 0 0 3px rgba(47, 105, 232, 0.1), var(--rw-sombra);
+    }
+
+    #root .atendimento-card:hover {
+        box-shadow: var(--rw-sombra-hover);
+    }
+
+    /* ---------- Ícones e avatares ---------- */
+    #root .avatar-profissional {
+        background: linear-gradient(135deg, var(--rw-azul), var(--rw-verde));
+        box-shadow: 0 10px 22px -10px rgba(26, 67, 142, 0.6);
+    }
+
+    #root .resumo-info-icone,
+    #root .prescricao-recente-icone {
+        background: linear-gradient(135deg, #e6efff, #e2f7f4);
+    }
+
+    #root .acao-icone {
+        background: linear-gradient(135deg, #e3edff, #d9f3f0);
+        color: var(--rw-azul-claro);
+    }
+
+    #root .avatar-paciente {
+        background: linear-gradient(135deg, #e3edff, #d9f3f0);
+        color: var(--rw-azul);
+    }
+
+    #root .ultima-atividade-ponto {
+        animation: rw-pulso 2s ease-out infinite;
+    }
+
+    /* ---------- Botões principais ---------- */
+    #root .botao-nova:not(:disabled),
+    #root .botao-novo-paciente:not(:disabled),
+    #root .botao-salvar-paciente:not(:disabled),
+    #root .np-botao-salvar:not(:disabled),
+    #root .botao-login:not(:disabled),
+    #root .np-categorias button.ativo {
+        background: var(--rw-gradiente);
+        border-color: transparent;
+        color: #ffffff;
+        box-shadow: 0 10px 20px -10px rgba(26, 67, 142, 0.7);
+        transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+
+    #root .botao-nova:not(:disabled):hover,
+    #root .botao-novo-paciente:not(:disabled):hover,
+    #root .botao-salvar-paciente:not(:disabled):hover,
+    #root .np-botao-salvar:not(:disabled):hover,
+    #root .botao-login:not(:disabled):hover {
+        background: var(--rw-gradiente-hover);
+        box-shadow: 0 14px 24px -10px rgba(26, 67, 142, 0.75);
+        transform: translateY(-1px);
+    }
+
+    /* ---------- Botões secundários e filtros ---------- */
+    #root .botao-baixar-recente,
+    #root .botao-pdf,
+    #root .botao-pdf-atendimento,
+    #root .botao-ver-todas {
+        background: linear-gradient(135deg, #eef4ff, #e9f8f6);
+        border-color: rgba(47, 105, 232, 0.2);
+        color: var(--rw-azul);
+        transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+    }
+
+    #root .botao-baixar-recente:not(:disabled):hover,
+    #root .botao-pdf:not(:disabled):hover,
+    #root .botao-pdf-atendimento:hover,
+    #root .botao-ver-todas:hover {
+        background: linear-gradient(135deg, #e0ebff, #d6f3ef);
+        box-shadow: 0 8px 16px -10px rgba(26, 67, 142, 0.5);
+    }
+
+    #root .filtro-periodo button.ativo {
+        color: var(--rw-azul);
+        box-shadow: 0 4px 10px -4px rgba(26, 67, 142, 0.3);
+    }
+
+    #root .np-modelo.ativo {
+        border-color: var(--rw-azul-claro);
+        background: linear-gradient(135deg, #f1f6ff, #eefaf8);
+        color: var(--rw-azul);
+    }
+
+    /* ---------- Campos de formulário ---------- */
+    #root .campo-login input,
+    #root .cadastro-paciente input,
+    #root .campo-busca-paciente input,
+    #root .campo-busca input,
+    #root .np-campo input,
+    #root .np-campo select,
+    #root .np-textarea,
+    #root .np-busca input,
+    #root .np-dosagem-campo input,
+    #root .np-dosagem-campo select {
+        border-color: rgba(26, 67, 142, 0.18);
+        background: #fbfdff;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    #root .campo-login input:focus,
+    #root .cadastro-paciente input:focus,
+    #root .campo-busca-paciente input:focus,
+    #root .campo-busca input:focus,
+    #root .np-campo input:focus,
+    #root .np-campo select:focus,
+    #root .np-textarea:focus,
+    #root .np-busca input:focus,
+    #root .np-dosagem-campo input:focus,
+    #root .np-dosagem-campo select:focus {
+        border-color: var(--rw-azul-claro);
+        background: #ffffff;
+        box-shadow: 0 0 0 4px rgba(47, 105, 232, 0.13);
+    }
+
+    /* ---------- Tabela do histórico ---------- */
+    #root .historico-tabela th {
+        background: linear-gradient(180deg, #f4f8ff, #eaf1fc);
+        color: #3b4f73;
+    }
+
+    #root .historico-tabela tbody tr {
+        transition: background 0.2s ease;
+    }
+
+    #root .historico-tabela tbody tr:hover {
+        background: #f0f6ff;
+    }
+
+    #root .chip-exercicio {
+        background: #e5f6f4;
+        color: var(--rw-verde-escuro);
+    }
+
+    #root .paginacao button:not(:disabled):hover {
+        border-color: var(--rw-azul-claro);
+        color: var(--rw-azul);
+    }
+
+    /* ---------- Tela de login ---------- */
+    #root .login-page {
+        background:
+            radial-gradient(700px 420px at 85% 0%, rgba(25, 181, 165, 0.22), transparent 60%),
+            radial-gradient(700px 480px at 0% 100%, rgba(47, 105, 232, 0.2), transparent 60%),
+            linear-gradient(135deg, #eaf2ff 0%, #def4f1 100%);
+    }
+
+    #root .login-card {
+        border: 1px solid rgba(26, 67, 142, 0.08);
+        box-shadow: 0 30px 70px -28px rgba(26, 67, 142, 0.38), 0 4px 14px rgba(26, 67, 142, 0.06);
+        animation: rw-aparecer 0.5s ease both;
+    }
+
+    #root .login-icon {
+        line-height: 0;
+    }
+
+    #root .login-logo {
+        width: 84px;
+        height: 84px;
+        border-radius: 22px;
+        box-shadow: 0 16px 28px -12px rgba(26, 67, 142, 0.6);
+    }
+
+    #root .login-card h1 {
+        background: linear-gradient(90deg, var(--rw-azul), var(--rw-verde-escuro));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+}
+
+@media screen and (prefers-reduced-motion: reduce) {
+    #root .conteudo-area,
+    #root .login-card,
+    #root .ultima-atividade-ponto {
+        animation: none;
+    }
+
+    #root .acao-card:hover,
+    #root .np-card:hover,
+    #root .paciente-item:hover {
+        transform: none;
+    }
+}

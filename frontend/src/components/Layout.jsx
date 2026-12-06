@@ -47,10 +47,12 @@ export default function Layout() {
         <div className="app-layout">
             <aside className="sidebar">
                 <div className="sidebar-brand">
-                    <div className="sidebar-logo">+</div>
+                    <div className="sidebar-logo">
+                        <img src="/logo-icone.svg" alt="ReabilitaWEB" />
+                    </div>
 
                     <div className="sidebar-brand-text">
-                        <strong>ReabilitaWeb</strong>
+                        <strong>ReabilitaWEB</strong>
                         <span>Gestão de reabilitação</span>
                     </div>
                 </div>
@@ -111,7 +113,7 @@ export default function Layout() {
                 <header className="conteudo-header">
                     <div>
                         <span className="conteudo-breadcrumb">
-                            ReabilitaWeb / {paginaAtual?.label || 'Página'}
+                            ReabilitaWEB / {paginaAtual?.label || 'Página'}
                         </span>
                         <h1>{paginaAtual?.label || 'Painel'}</h1>
                     </div>
